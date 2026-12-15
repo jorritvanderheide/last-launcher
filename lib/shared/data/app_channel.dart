@@ -79,76 +79,39 @@ class AppChannel {
     });
   }
 
-  Future<bool> consumePendingOpenSettings() async {
-    try {
-      final result = await _channel.invokeMethod<bool>(
-        'consumePendingOpenSettings',
-      );
-      return result ?? false;
-    } on PlatformException catch (e) {
-      debugPrint('Failed to consume pending open settings: $e');
-      return false;
-    }
-  }
+  Future<bool> consumePendingOpenSettings() =>
+      _call('consumePendingOpenSettings', false);
 
-  Future<List<AppInfo>> getInstalledApps() async {
-    try {
-      final result = await _channel.invokeListMethod<Map>('getInstalledApps');
-      if (result == null) return [];
+  Future<List<AppInfo>> getInstalledApps() async => [
+    for (final map in (await _call<List<Object?>>(
+      'getInstalledApps',
+      const [],
+    )).cast<Map>())
+      AppInfo(
+        packageName: map['packageName'] as String,
+        label: map['label'] as String,
+        isWorkApp: map['isWorkApp'] as bool? ?? false,
+        shortcutId: map['shortcutId'] as String?,
+      ),
+  ];
 
-      return result.map((map) {
-        return AppInfo(
-          packageName: map['packageName'] as String,
-          label: map['label'] as String,
-          isWorkApp: map['isWorkApp'] as bool? ?? false,
-          shortcutId: map['shortcutId'] as String?,
-        );
-      }).toList();
-    } on PlatformException catch (e) {
-      debugPrint('Failed to get installed apps: $e');
-      return [];
-    }
-  }
-
-  Future<void> expandQuickSettings() async {
-    try {
-      await _channel.invokeMethod<void>('expandQuickSettings');
-    } on PlatformException catch (e) {
-      debugPrint('Failed to expand quick settings: $e');
-    }
-  }
+  Future<void> expandQuickSettings() => _run('expandQuickSettings');
 
   /// Opens an app, or a pinned shortcut when [shortcutId] is given.
   Future<void> launchApp(
     String packageName, {
     bool isWorkApp = false,
     String? shortcutId,
-  }) async {
-    try {
-      await _channel.invokeMethod<void>('launchApp', {
-        'packageName': packageName,
-        'isWorkApp': isWorkApp,
-        'shortcutId': ?shortcutId,
-      });
-    } on PlatformException catch (e) {
-      debugPrint('Failed to launch $packageName: $e');
-    }
-  }
+  }) => _run('launchApp', {
+    'packageName': packageName,
+    'isWorkApp': isWorkApp,
+    'shortcutId': ?shortcutId,
+  });
 
   /// Opens [uri] like any link, in [package] if given. False when no app
   /// can open it.
-  Future<bool> openLink(String uri, {String? package}) async {
-    try {
-      final opened = await _channel.invokeMethod<bool>('openLink', {
-        'uri': uri,
-        'package': ?package,
-      });
-      return opened ?? false;
-    } on PlatformException catch (e) {
-      debugPrint('Failed to open $uri: $e');
-      return false;
-    }
-  }
+  Future<bool> openLink(String uri, {String? package}) =>
+      _call('openLink', false, {'uri': uri, 'package': ?package});
 
   /// The apps that can open links like [uri], for choosing one to open a
   /// prefix's links in.
@@ -161,106 +124,43 @@ class AppChannel {
   Future<List<AppChoice>> _appChoices(
     String method, [
     Map<String, Object?>? arguments,
-  ]) async {
-    try {
-      final apps = await _channel.invokeListMethod<Map>(method, arguments);
-      return [
-        for (final app in apps ?? const <Map>[])
-          (
-            packageName: app['packageName'] as String,
-            label: app['label'] as String,
-          ),
-      ];
-    } on PlatformException catch (e) {
-      debugPrint('Failed to list apps for $method: $e');
-      return const [];
-    }
-  }
+  ]) async => [
+    for (final app in (await _call<List<Object?>>(
+      method,
+      const [],
+      arguments,
+    )).cast<Map>())
+      (
+        packageName: app['packageName'] as String,
+        label: app['label'] as String,
+      ),
+  ];
 
   /// Hands [query] to [package]'s own search. False when it has none.
-  Future<bool> searchInApp(String package, String query) async {
-    try {
-      final opened = await _channel.invokeMethod<bool>('searchInApp', {
-        'package': package,
-        'query': query,
-      });
-      return opened ?? false;
-    } on PlatformException catch (e) {
-      debugPrint('Failed to search in $package: $e');
-      return false;
-    }
-  }
+  Future<bool> searchInApp(String package, String query) =>
+      _call('searchInApp', false, {'package': package, 'query': query});
 
   /// Unpins a shortcut from the launcher; the app that made it keeps it.
-  Future<void> removeShortcut(AppInfo shortcut) async {
-    try {
-      await _channel.invokeMethod<void>('removeShortcut', {
-        'packageName': shortcut.packageName,
-        'shortcutId': shortcut.shortcutId,
-        'isWorkApp': shortcut.isWorkApp,
-      });
-    } on PlatformException catch (e) {
-      debugPrint('Failed to remove shortcut ${shortcut.key}: $e');
-    }
-  }
+  Future<void> removeShortcut(AppInfo shortcut) => _run('removeShortcut', {
+    'packageName': shortcut.packageName,
+    'shortcutId': shortcut.shortcutId,
+    'isWorkApp': shortcut.isWorkApp,
+  });
 
-  Future<void> openAppInfo(String packageName) async {
-    try {
-      await _channel.invokeMethod<void>('openAppInfo', {
-        'packageName': packageName,
-      });
-    } on PlatformException catch (e) {
-      debugPrint('Failed to open app info for $packageName: $e');
-    }
-  }
+  Future<void> openAppInfo(String packageName) =>
+      _run('openAppInfo', {'packageName': packageName});
 
-  Future<bool> lockScreen() async {
-    try {
-      final result = await _channel.invokeMethod<bool>('lockScreen');
-      return result ?? false;
-    } on PlatformException catch (e) {
-      debugPrint('Failed to lock screen: $e');
-      return false;
-    }
-  }
+  Future<bool> lockScreen() => _call('lockScreen', false);
 
-  Future<void> openAccessibilitySettings() async {
-    try {
-      await _channel.invokeMethod<void>('openAccessibilitySettings');
-    } on PlatformException catch (e) {
-      debugPrint('Failed to open accessibility settings: $e');
-    }
-  }
+  Future<void> openAccessibilitySettings() => _run('openAccessibilitySettings');
 
-  Future<bool> isAccessibilityServiceEnabled() async {
-    try {
-      final result = await _channel.invokeMethod<bool>(
-        'isAccessibilityServiceEnabled',
-      );
-      return result ?? false;
-    } on PlatformException catch (e) {
-      debugPrint('Failed to check accessibility service: $e');
-      return false;
-    }
-  }
+  Future<bool> isAccessibilityServiceEnabled() =>
+      _call('isAccessibilityServiceEnabled', false);
 
-  Future<void> setFullscreen(bool enabled) async {
-    try {
-      await _channel.invokeMethod<void>('setFullscreen', {'enabled': enabled});
-    } on PlatformException catch (e) {
-      debugPrint('Failed to toggle fullscreen: $e');
-    }
-  }
+  Future<void> setFullscreen(bool enabled) =>
+      _run('setFullscreen', {'enabled': enabled});
 
-  Future<bool> hasWorkProfile() async {
-    try {
-      final result = await _channel.invokeMethod<bool>('hasWorkProfile');
-      return result ?? false;
-    } catch (e) {
-      debugPrint('Failed to check work profile: $e');
-      return false;
-    }
-  }
+  Future<bool> hasWorkProfile() => _call('hasWorkProfile', false);
 
   /// Asks the user where to save a backup and writes [content] there.
   /// Returns false if they cancelled; throws [PlatformException] if writing
@@ -281,86 +181,49 @@ class AppChannel {
 
   /// Null where the system has no accent (before Android 12).
   Future<AccentColors?> getAccentColors() async {
-    try {
-      final tones = await _channel.invokeMapMethod<String, int>(
-        'getAccentColors',
-      );
-      if (tones == null) return null;
-      return (
-        onDark: Color(tones['onDark']!),
-        onLight: Color(tones['onLight']!),
-        tint: Color(tones['tint']!),
-      );
-    } on PlatformException catch (e) {
-      debugPrint('Failed to read accent colors: $e');
-      return null;
-    }
+    final tones = await _call<Map<Object?, Object?>?>('getAccentColors', null);
+    if (tones == null) return null;
+    Color tone(String name) => Color(tones[name]! as int);
+    return (
+      onDark: tone('onDark'),
+      onLight: tone('onLight'),
+      tint: tone('tint'),
+    );
   }
 
-  Future<bool> isDefaultLauncher() async {
-    try {
-      final result = await _channel.invokeMethod<bool>('isDefaultLauncher');
-      return result ?? false;
-    } on PlatformException catch (e) {
-      debugPrint('Failed to check default launcher status: $e');
-      return false;
-    }
-  }
+  Future<bool> isDefaultLauncher() => _call('isDefaultLauncher', false);
 
-  Future<void> requestDefaultLauncher() async {
-    try {
-      await _channel.invokeMethod<void>('requestDefaultLauncher');
-    } on PlatformException catch (e) {
-      debugPrint('Failed to request default launcher: $e');
-    }
-  }
+  Future<void> requestDefaultLauncher() => _run('requestDefaultLauncher');
 
   // --- Synced tasks -----------------------------------------------------
 
   /// The installed tasks apps with a list the launcher could use.
-  Future<List<TaskApp>> taskApps() async {
-    try {
-      final apps = await _channel.invokeListMethod<Map>('taskApps') ?? [];
-      return [
-        for (final app in apps)
-          (
-            authority: app['authority'] as String,
-            label: app['label'] as String,
-            granted: app['granted'] as bool,
-          ),
-      ];
-    } on PlatformException catch (e) {
-      debugPrint('Failed to list task apps: $e');
-      return [];
-    }
-  }
+  Future<List<TaskApp>> taskApps() async => [
+    for (final app in (await _call<List<Object?>>(
+      'taskApps',
+      const [],
+    )).cast<Map>())
+      (
+        authority: app['authority'] as String,
+        label: app['label'] as String,
+        granted: app['granted'] as bool,
+      ),
+  ];
 
   /// Asks for permission to read and write the tasks app at [authority].
   /// True once granted.
   Future<TaskPermission> requestTaskPermission(String authority) =>
       _awaitResult(() async {
-        try {
-          final answer = await _channel.invokeMethod<String>(
-            'requestTaskPermission',
-            {'authority': authority},
-          );
-          return TaskPermission.values.asNameMap()[answer] ??
-              TaskPermission.denied;
-        } on PlatformException catch (e) {
-          debugPrint('Failed to ask for the task permission: $e');
-          return TaskPermission.denied;
-        }
+        final answer = await _call<String?>('requestTaskPermission', null, {
+          'authority': authority,
+        });
+        return TaskPermission.values.asNameMap()[answer] ??
+            TaskPermission.denied;
       });
 
   /// Opens Last Launcher's own App info, where a permission Android no
   /// longer asks for can still be allowed.
-  Future<void> openOwnAppInfo() async {
-    try {
-      await _channel.invokeMethod<void>('openOwnAppInfo');
-    } on PlatformException catch (e) {
-      debugPrint('Failed to open App info: $e');
-    }
-  }
+  Future<void> openOwnAppInfo() => _run('openOwnAppInfo');
 
   /// Throws [TasksUnavailable].
   Future<List<TaskList>> taskLists(String authority) async {
@@ -411,13 +274,28 @@ class AppChannel {
   }
 
   /// Fires [tasksChanged] when the tasks at [authority] change; null stops.
-  Future<void> watchTasks(String? authority) async {
+  Future<void> watchTasks(String? authority) =>
+      _run('watchTasks', {'authority': authority});
+
+  /// Calls [method] on the Kotlin side: its answer, or [fallback] when it
+  /// gave none or the call failed. A failure is logged, not thrown: the
+  /// launcher carries on without what it asked for.
+  Future<T> _call<T>(
+    String method,
+    T fallback, [
+    Map<String, Object?>? arguments,
+  ]) async {
     try {
-      await _channel.invokeMethod<void>('watchTasks', {'authority': authority});
+      return await _channel.invokeMethod<T>(method, arguments) ?? fallback;
     } on PlatformException catch (e) {
-      debugPrint('Failed to watch tasks: $e');
+      debugPrint('$method failed: $e');
+      return fallback;
     }
   }
+
+  /// [_call] for a method that answers nothing.
+  Future<void> _run(String method, [Map<String, Object?>? arguments]) =>
+      _call<Object?>(method, null, arguments);
 
   Future<T> _tasksCall<T>(String method, Map<String, Object?> arguments) async {
     try {

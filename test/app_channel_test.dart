@@ -43,6 +43,22 @@ void main() {
     expect(await channel.getAccentColors(), await channel.getAccentColors());
   });
 
+  test('a failed call or no answer falls back, and nothing throws', () async {
+    final channel = AppChannel();
+    _answer((call) => throw PlatformException(code: 'FAILED'));
+    expect(await channel.openLink('https://example.org'), isFalse);
+    expect(await channel.getInstalledApps(), isEmpty);
+    await channel.launchApp('org.example');
+
+    _answer((call) => null);
+    expect(await channel.lockScreen(), isFalse);
+    expect(await channel.taskApps(), isEmpty);
+    expect(
+      await channel.requestTaskPermission('org.tasks'),
+      TaskPermission.denied,
+    );
+  });
+
   test('everyone listening hears an event from Android', () async {
     final channel = AppChannel()..initialize();
     var first = 0;
