@@ -42,8 +42,9 @@ flowchart TD
 
 | Path | What it holds |
 | --- | --- |
-| `lib/main.dart` | Builds the four states and the channel, loads the apps once, and starts the app |
-| `lib/app.dart`, `lib/app_theme.dart` | The theme from the look options and the system accent; refreshing apps, the accent and a synced task list whenever the launcher comes back to the front |
+| `lib/main.dart` | Starts the launcher, then the app |
+| `lib/launcher.dart` | Builds the four states and the channel, and what happens to all of them at once: at start (the apps read before the first frame), on coming back to the front (the apps, a synced task list, and done tasks on a new day), and after a restore |
+| `lib/app.dart`, `lib/app_theme.dart` | The theme from the look options and the system accent; the accent and fullscreen again whenever the launcher comes back to the front |
 | **`lib/features/home/`** | **Home, and the screen everything sits on** |
 | `screens/launcher_shell.dart` | The one screen: home in the middle, a module on each side, the app drawer as a sheet over it. It keeps the pointer state and animations, and launches apps |
 | `shell_gestures.dart` | What a drag becomes, where it follows the finger and where it settles |
@@ -120,8 +121,8 @@ so what you picked comes back when the rule stops applying.
 the wrong type, an unknown choice or a search prefix of an unknown type reads
 as unset, and gets its default or is skipped.
 
-**After a restore, every state reads everything again** with `reload()`, so
-nobody has to restart the launcher.
+**After a restore, every state reads everything again** with `reload()`
+(`Launcher.restored`), so nobody has to restart the launcher.
 
 **A module brings its own data.** A module implements `LauncherModule` and is
 added to `launcherModules`; the settings, the hints on home and backups pick

@@ -2,11 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:last_launcher/app_theme.dart';
 import 'package:last_launcher/l10n/app_localizations.dart';
-import 'package:last_launcher/features/app_drawer/app_list_state.dart';
-import 'package:last_launcher/features/home/home_state.dart';
 import 'package:last_launcher/features/home/screens/launcher_shell.dart';
 import 'package:last_launcher/features/settings/settings_state.dart';
-import 'package:last_launcher/features/modules/tasks/task_state.dart';
+import 'package:last_launcher/launcher.dart';
 import 'package:last_launcher/shared/data/app_channel.dart';
 import 'package:last_launcher/shared/widgets/appearance_scope.dart';
 import 'package:last_launcher/shared/widgets/scanline_overlay.dart';
@@ -21,20 +19,9 @@ double _scanlineStrength(ScanlineLevel level) => switch (level) {
 };
 
 class LastLauncherApp extends StatefulWidget {
-  const LastLauncherApp({
-    required this.appChannel,
-    required this.homeState,
-    required this.appListState,
-    required this.settingsState,
-    required this.taskState,
-    super.key,
-  });
+  const LastLauncherApp({required this.launcher, super.key});
 
-  final AppChannel appChannel;
-  final HomeState homeState;
-  final AppListState appListState;
-  final SettingsState settingsState;
-  final TaskState taskState;
+  final Launcher launcher;
 
   @override
   State<LastLauncherApp> createState() => _LastLauncherAppState();
@@ -46,19 +33,20 @@ class _LastLauncherAppState extends State<LastLauncherApp>
   /// (with the wallpaper, say) while the launcher is in the background.
   AccentColors? _accent;
 
+  Launcher get _launcher => widget.launcher;
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _refreshAccent();
-    widget.settingsState.addListener(_syncFullscreen);
+    _launcher.settingsState.addListener(_syncFullscreen);
     _syncFullscreen();
-    _maybeClearCompleted();
   }
 
   @override
   void dispose() {
-    widget.settingsState.removeListener(_syncFullscreen);
+    _launcher.settingsState.removeListener(_syncFullscreen);
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -66,44 +54,29 @@ class _LastLauncherAppState extends State<LastLauncherApp>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
-      _refreshApps();
+      _launcher.resumed();
       _refreshAccent();
-      // A synced list may have changed while the launcher was away.
-      widget.taskState.refresh();
-      _maybeClearCompleted();
       _syncFullscreen();
     }
   }
 
-  Future<void> _refreshApps() async {
-    await widget.appListState.loadApps();
-    await widget.homeState.pruneMissing(
-      widget.appListState.allApps,
-      hasWorkProfile: widget.appListState.hasWorkProfile,
-    );
-  }
-
   Future<void> _refreshAccent() async {
-    final accent = await widget.appChannel.getAccentColors();
+    final accent = await _launcher.appChannel.getAccentColors();
     if (mounted && accent != _accent) setState(() => _accent = accent);
   }
 
   void _syncFullscreen() {
-    widget.appChannel.setFullscreen(widget.settingsState.hideStatusBar.value);
-  }
-
-  void _maybeClearCompleted() {
-    if (widget.settingsState.clearCompletedDaily.value) {
-      widget.taskState.clearCompletedIfNewDay();
-    }
+    _launcher.appChannel.setFullscreen(
+      _launcher.settingsState.hideStatusBar.value,
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: widget.settingsState.appearanceChanged,
+      listenable: _launcher.settingsState.appearanceChanged,
       builder: (context, _) {
-        final settings = widget.settingsState;
+        final settings = _launcher.settingsState;
         final spec = (
           mono: settings.font.value == FontChoice.mono,
           glow: settings.glow.value,
@@ -148,11 +121,12 @@ class _LastLauncherAppState extends State<LastLauncherApp>
           home: ScanlineOverlay(
             strength: _scanlineStrength(settings.scanlines.value),
             child: LauncherShell(
-              appChannel: widget.appChannel,
-              homeState: widget.homeState,
-              appListState: widget.appListState,
-              settingsState: widget.settingsState,
-              taskState: widget.taskState,
+              appChannel: _launcher.appChannel,
+              homeState: _launcher.homeState,
+              appListState: _launcher.appListState,
+              settingsState: _launcher.settingsState,
+              taskState: _launcher.taskState,
+              onRestored: _launcher.restored,
             ),
           ),
         );

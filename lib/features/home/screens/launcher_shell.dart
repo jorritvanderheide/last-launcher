@@ -35,6 +35,7 @@ class LauncherShell extends StatefulWidget {
     required this.appListState,
     required this.settingsState,
     required this.taskState,
+    required this.onRestored,
     super.key,
   });
 
@@ -43,6 +44,9 @@ class LauncherShell extends StatefulWidget {
   final AppListState appListState;
   final SettingsState settingsState;
   final TaskState taskState;
+
+  /// A backup was restored over everything that's stored.
+  final VoidCallback onRestored;
 
   @override
   State<LauncherShell> createState() => _LauncherShellState();
@@ -122,18 +126,9 @@ class _LauncherShellState extends State<LauncherShell>
         homeState: widget.homeState,
         appChannel: widget.appChannel,
         moduleDeps: _moduleDeps,
-        onRestored: _reloadAfterRestore,
+        onRestored: widget.onRestored,
       ),
     );
-  }
-
-  /// A restore replaced everything that's stored; have every state re-read
-  /// it rather than asking the user to restart the launcher.
-  void _reloadAfterRestore() {
-    widget.settingsState.reload();
-    widget.appListState.reload();
-    widget.homeState.reload();
-    widget.taskState.reload();
   }
 
   @override
