@@ -138,6 +138,7 @@ class _AppDrawerSheetState extends State<AppDrawerSheet>
       _scrollController.jumpTo(0);
     }
     widget.isAtTop.value = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) => _syncAtTop());
     _focus.panelOpened();
   }
 
@@ -170,19 +171,32 @@ class _AppDrawerSheetState extends State<AppDrawerSheet>
   void _onScroll() {
     if (!_scrollController.hasClients) return;
     if (_activeAppKey != null) setState(() => _activeAppKey = null);
-    widget.isAtTop.value = _scrollController.offset <= 0;
+    _syncAtTop();
     _focus.scrolled(_scrollController.offset);
   }
 
+  bool get _atBottom => widget.settingsState.searchAtBottom.value;
+
+  /// Tells the shell whether a pull down may close the drawer: only from the
+  /// top of the list, so scrolling it doesn't. With the field at the
+  /// bottom the list runs upwards, so its top is where it ends.
+  void _syncAtTop() {
+    if (!mounted) return;
+    final position = _scrollController.hasClients
+        ? _scrollController.position
+        : null;
+    widget.isAtTop.value =
+        position == null ||
+        (_atBottom
+            ? position.pixels >= position.maxScrollExtent
+            : position.pixels <= 0);
+  }
+
   void _onSearchChanged(String query) {
-    // A list that shrinks to fit snaps back to its top during layout, which
-    // tells no scroll listener; without this the drawer, still marked as
-    // scrolled, couldn't be swiped closed.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      widget.isAtTop.value =
-          !_scrollController.hasClients || _scrollController.offset <= 0;
-    });
+    // A list that shrinks to fit snaps back to its start during layout,
+    // which tells no scroll listener; without this the drawer, still marked
+    // as scrolled, couldn't be swiped closed.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _syncAtTop());
     // Hold off while the query may still become a prefix ("g" on the way to
     // "g "), or its first letter would launch an app.
     final waiting = widget.appListState.mayBecomePrefix(query);
@@ -412,17 +426,26 @@ class _AppDrawerSheetState extends State<AppDrawerSheet>
     );
   }
 
-  Widget _buildEmptyState(BuildContext context) {
+  /// Where the first row would be: under the field, or above it, clear of
+  /// the fade.
+  Widget _buildEmptyState(BuildContext context, {required bool atBottom}) {
     if (!widget.settingsState.showHints.value) return const SizedBox.shrink();
-    return Padding(
-      padding: const EdgeInsets.only(
-        left: 20,
-        right: 20,
-        top: 8 + AppLabel.verticalPadding,
-      ),
+    final appearance = AppearanceScope.of(context);
+    final text = Padding(
+      padding: atBottom
+          ? const EdgeInsets.only(
+              left: 20,
+              right: 20,
+              bottom: FadeOverflow.defaultSize + AppLabel.verticalPadding,
+            )
+          : const EdgeInsets.only(
+              left: 20,
+              right: 20,
+              top: 8 + AppLabel.verticalPadding,
+            ),
       child: Text(
         AppLocalizations.of(context)!.noResults,
-        textAlign: AppearanceScope.of(context).labelAlign,
+        textAlign: appearance.labelAlign,
         style: Theme.of(context).textTheme.titleLarge?.copyWith(
           fontSize: AppLabel.fontSizeOf(context),
           color: Theme.of(
@@ -430,6 +453,11 @@ class _AppDrawerSheetState extends State<AppDrawerSheet>
           ).colorScheme.onSurface.withAlpha(_emptyTextAlpha),
         ),
       ),
+    );
+    // Lined up with the rows, which in the drawer are always on the left.
+    return Align(
+      alignment: Alignment(appearance.labelAlignX, atBottom ? 1 : -1),
+      child: text,
     );
   }
 
@@ -491,7 +519,15 @@ class _AppDrawerSheetState extends State<AppDrawerSheet>
                       : _buildList(atBottom: true),
                 ),
                 const SizedBox(height: 8),
-                field,
+                // The list runs up from here, so pulling down scrolls it; a
+                // pull that starts on the field closes the drawer instead.
+                // This hears the touch before the shell does.
+                Listener(
+                  onPointerDown: (_) => widget.isAtTop.value = true,
+                  onPointerUp: (_) => _syncAtTop(),
+                  onPointerCancel: (_) => _syncAtTop(),
+                  child: field,
+                ),
                 SizedBox(height: 8 + below),
               ],
             ),
@@ -530,56 +566,53 @@ class _AppDrawerSheetState extends State<AppDrawerSheet>
     );
   }
 
-  /// The results. With the field at the bottom, a list short enough to fit
-  /// sits right above it, so the best match is near the thumb; a longer one
-  /// fills the space from the top, as it does with the field at the top.
+  /// The results. With the field at the bottom the list runs up from it:
+  /// the first app, or the best match, right above the field, and the rest
+  /// further up.
   Widget _buildList({required bool atBottom}) {
-    Widget nextToField(Widget child) => atBottom
-        ? Align(alignment: Alignment.bottomCenter, child: child)
-        : child;
-    const padding = EdgeInsets.only(top: 8, bottom: 32);
-    return NotificationListener<OverscrollNotification>(
-      onNotification: (notification) {
-        _focus.overscrolled(notification.overscroll);
+    // Clear of the fade at the field's end, and some room at the far end.
+    final padding = atBottom
+        ? const EdgeInsets.only(top: 32, bottom: FadeOverflow.defaultSize)
+        : const EdgeInsets.only(top: 8, bottom: 32);
+    // The list changes size without scrolling, as the keyboard comes up or
+    // a search narrows it, and whether a pull down may close the drawer
+    // changes with it.
+    return NotificationListener<ScrollMetricsNotification>(
+      onNotification: (_) {
+        _syncAtTop();
         return false;
       },
-      child: FadeOverflow(
-        child: LayoutBuilder(
-          builder: (context, constraints) => ListenableBuilder(
+      child: NotificationListener<OverscrollNotification>(
+        onNotification: (notification) {
+          _focus.overscrolled(notification.overscroll);
+          return false;
+        },
+        child: FadeOverflow(
+          child: ListenableBuilder(
             listenable: _shown,
             builder: (context, _) {
               final results = _results;
               if (results.action case final action?) {
-                return nextToField(
-                  ListView(
-                    controller: _scrollController,
-                    shrinkWrap: atBottom,
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    padding: atBottom ? EdgeInsets.zero : padding,
-                    children: [_buildActionRow(context, action)],
-                  ),
+                return ListView(
+                  controller: _scrollController,
+                  reverse: atBottom,
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: padding,
+                  children: [_buildActionRow(context, action)],
                 );
               }
               if (results.isEmpty && results.isSearching) {
-                return nextToField(_buildEmptyState(context));
+                return _buildEmptyState(context, atBottom: atBottom);
               }
-              final rowHeight = AppLabel.itemHeightFor(
-                AppLabel.fontSizeOf(context),
-              );
-              final fits =
-                  results.apps.length * rowHeight + padding.vertical <=
-                  constraints.maxHeight;
-              final list = ListView.builder(
+              return ListView.builder(
                 controller: _scrollController,
-                // Only ever for a list that fits, so it lays out few rows.
-                shrinkWrap: atBottom && fits,
+                reverse: atBottom,
                 physics: const AlwaysScrollableScrollPhysics(),
-                padding: atBottom && fits ? EdgeInsets.zero : padding,
+                padding: padding,
                 itemCount: results.apps.length,
                 itemBuilder: (context, index) =>
                     _buildRow(context, results.apps[index], results),
               );
-              return atBottom && fits ? nextToField(list) : list;
             },
           ),
         ),

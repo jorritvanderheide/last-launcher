@@ -134,8 +134,9 @@ the only match.
 - **Extra character** waits for one more letter before opening, if apps with
   similar names keep opening too early.
 - **Search only** shows no list at all: just the field, until you type.
-- **Search at the bottom** is on to start with; turn it off to have the field
-  at the top of the drawer instead.
+- **Search at the bottom** is on to start with: the list runs up from the
+  field, so the first app, or the best match, is right above it. Turn it off
+  to have the field at the top of the drawer instead.
 - **Match original name** finds an app you renamed by its own name too.
 
 ### 5.2 The home screen
@@ -229,6 +230,7 @@ for Google, typing `g` for Gmail searches the web. End the prefix with a space
 | Swipe up on home | The app drawer |
 | Swipe right or left on home | The left or right module |
 | Pull down on home | Quick settings |
+| Pull down on the search field, or at the top of the drawer's list | Closes the app drawer |
 | Double tap on home | Locks the screen (**Double tap to sleep**) |
 | Press and hold an empty spot on home | Settings |
 | Press and hold an app | Its actions: **Rename**, **Pin** or **Unpin**, **Hide**, **App info** |
