@@ -222,6 +222,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get prefixNoApp => '没有应用可以打开它';
 
   @override
+  String launchFailed(String app) {
+    return 'Couldn\'t open $app';
+  }
+
+  @override
   String get prefixTypeWork => '工作应用';
 
   @override

@@ -4,6 +4,12 @@ What changed in each release of Last Launcher, newest first. What counts as
 breaking is in [Compatibility](docs/compatibility.md). The stores show a
 shorter version of the same notes, from `fastlane/metadata/android/`.
 
+## Unreleased
+
+- When an app can't be opened, because it was uninstalled or turned off, or
+  it's in a paused work profile, Last Launcher now says so instead of doing
+  nothing.
+
 ## 1.5.0
 
 - Last Launcher is now in Simplified Chinese too, following your phone's

@@ -94,7 +94,8 @@ flowchart TD
    query could still become a search prefix (`g` on the way to `g `), and,
    with Extra character, for one more letter that keeps the same app.
 3. Enter opens the first result, or runs the prefix's action.
-4. `LauncherShell` asks `AppChannel.launchApp`, and closes the drawer.
+4. `LauncherShell` asks `AppChannel.launchApp`, closes the drawer, and says
+   so when the app couldn't be opened.
 5. `AppsHandler` opens the app, through `LauncherApps` in the work profile
    for a work app, or the shortcut, for one.
 

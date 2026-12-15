@@ -73,6 +73,7 @@
   "drawerModeList": "Lijst",
   "searchOnlyMode": "Alleen zoeken",
   "prefixNoApp": "Geen app kan dit openen",
+  "launchFailed": "Kan {app} niet openen",
   "prefixTypeWork": "Werk-apps",
   "prefixTypePersonal": "Persoonlijke apps",
   "searchPrefixes": "Zoekvoorvoegsels",

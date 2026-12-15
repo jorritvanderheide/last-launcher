@@ -227,17 +227,39 @@ class _LauncherShellState extends State<LauncherShell>
     _pageAnim.forward(from: 0);
   }
 
-  void _launchApp(
+  /// Opens an app and closes the drawer. When the app can't be opened (it's
+  /// gone, turned off, or in a paused work profile), says so.
+  Future<void> _launchApp(
     String packageName, {
     bool isWorkApp = false,
     String? shortcutId,
-  }) {
-    widget.appChannel.launchApp(
+  }) async {
+    final opening = widget.appChannel.launchApp(
       packageName,
       isWorkApp: isWorkApp,
       shortcutId: shortcutId,
     );
     _closeDrawer();
+    if (await opening || !mounted) return;
+    final key = AppInfo.keyFor(
+      packageName,
+      isWorkApp: isWorkApp,
+      shortcutId: shortcutId,
+    );
+    // An app that's gone may still be pinned, under the name it had.
+    final pinned = widget.homeState.pinnedApps
+        .where((pin) => pin.key == key)
+        .firstOrNull;
+    final installed = widget.appListState.allApps
+        .where((app) => app.key == key)
+        .firstOrNull;
+    final name = widget.appListState.displayLabelFor(
+      key,
+      installed?.label ?? pinned?.label ?? packageName,
+    );
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(AppLocalizations.of(context)!.launchFailed(name))),
+    );
   }
 
   /// Runs a prefix action from the drawer. When no app can take it, says so

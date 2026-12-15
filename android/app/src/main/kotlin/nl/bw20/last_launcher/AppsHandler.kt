@@ -31,12 +31,13 @@ class AppsHandler(private val activity: Activity) : ChannelHandler {
                 val packageName = call.required<String>("packageName", result) ?: return true
                 val isWork = call.argument<Boolean>("isWorkApp") ?: false
                 val shortcutId = call.argument<String>("shortcutId")
-                if (shortcutId != null) {
-                    launchShortcut(packageName, shortcutId, isWork)
-                } else {
-                    launchApp(packageName, isWork)
-                }
-                result.success(null)
+                result.success(
+                    if (shortcutId != null) {
+                        launchShortcut(packageName, shortcutId, isWork)
+                    } else {
+                        launchApp(packageName, isWork)
+                    },
+                )
             }
             "openAppInfo" -> {
                 val packageName = call.required<String>("packageName", result) ?: return true
@@ -120,33 +121,40 @@ class AppsHandler(private val activity: Activity) : ChannelHandler {
         return result
     }
 
-    private fun launchApp(targetPackageName: String, useWorkProfile: Boolean) {
+    /** Opens the app; false when it isn't there, or won't start. */
+    private fun launchApp(targetPackageName: String, useWorkProfile: Boolean): Boolean {
         if (!useWorkProfile) {
             val intent = packageManager.getLaunchIntentForPackage(targetPackageName)
             if (intent != null) {
                 intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                activity.startActivity(intent)
+                if (!startIfPossible(intent)) return false
                 @Suppress("DEPRECATION")
                 activity.overridePendingTransition(0, 0)
-                return
+                return true
             }
             // Not in the personal profile: a pin from before work profiles
             // were supported carries no work flag, so try the work profile.
         }
-        launchInOtherProfile(targetPackageName)
+        return launchInOtherProfile(targetPackageName)
     }
 
-    private fun launchInOtherProfile(targetPackageName: String) {
-        val launcherApps = launcherApps() ?: return
-        val profiles = userManager()?.userProfiles ?: return
+    private fun launchInOtherProfile(targetPackageName: String): Boolean {
+        val launcherApps = launcherApps() ?: return false
+        val profiles = userManager()?.userProfiles ?: return false
         for (profile in profiles) {
             if (profile == Process.myUserHandle()) continue
             val activityList = launcherApps.getActivityList(targetPackageName, profile)
             if (activityList.isNotEmpty()) {
-                launcherApps.startMainActivity(activityList[0].componentName, profile, null, null)
-                return
+                return try {
+                    launcherApps.startMainActivity(activityList[0].componentName, profile, null, null)
+                    true
+                } catch (_: Exception) {
+                    // A locked or paused profile, or an activity gone since listing.
+                    false
+                }
             }
         }
+        return false
     }
 
     private fun openAppInfo(targetPackageName: String) {
@@ -193,14 +201,16 @@ class AppsHandler(private val activity: Activity) : ChannelHandler {
         }
     }
 
-    private fun launchShortcut(packageName: String, shortcutId: String, isWork: Boolean) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N_MR1) return
-        val launcherApps = launcherApps() ?: return
-        val user = profileFor(isWork) ?: return
-        try {
+    private fun launchShortcut(packageName: String, shortcutId: String, isWork: Boolean): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N_MR1) return false
+        val launcherApps = launcherApps() ?: return false
+        val user = profileFor(isWork) ?: return false
+        return try {
             launcherApps.startShortcut(packageName, shortcutId, null, null, user)
+            true
         } catch (_: Exception) {
             // The shortcut was disabled or removed by its app since listing.
+            false
         }
     }
 

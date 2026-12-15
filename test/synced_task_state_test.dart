@@ -67,11 +67,14 @@ class _FakeTasksApp extends AppChannel {
   Future<void> openOwnAppInfo() async => appInfoOpened++;
 
   @override
-  Future<void> launchApp(
+  Future<bool> launchApp(
     String packageName, {
     bool isWorkApp = false,
     String? shortcutId,
-  }) async => launched = packageName;
+  }) async {
+    launched = packageName;
+    return true;
+  }
 
   @override
   Future<List<TaskList>> taskLists(String authority) async {

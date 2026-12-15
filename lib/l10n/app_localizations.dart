@@ -520,6 +520,12 @@ abstract class AppLocalizations {
   /// **'No app can open this'**
   String get prefixNoApp;
 
+  /// No description provided for @launchFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open {app}'**
+  String launchFailed(String app);
+
   /// No description provided for @prefixTypeWork.
   ///
   /// In en, this message translates to:

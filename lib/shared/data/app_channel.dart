@@ -97,12 +97,13 @@ class AppChannel {
 
   Future<void> expandQuickSettings() => _run('expandQuickSettings');
 
-  /// Opens an app, or a pinned shortcut when [shortcutId] is given.
-  Future<void> launchApp(
+  /// Opens an app, or a pinned shortcut when [shortcutId] is given. False
+  /// when it couldn't be: gone, turned off, or in a profile that's paused.
+  Future<bool> launchApp(
     String packageName, {
     bool isWorkApp = false,
     String? shortcutId,
-  }) => _run('launchApp', {
+  }) => _call('launchApp', false, {
     'packageName': packageName,
     'isWorkApp': isWorkApp,
     'shortcutId': ?shortcutId,

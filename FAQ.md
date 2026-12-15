@@ -66,6 +66,13 @@ waits when:
   search** on. Turn on **Quick launch hints** to see the fewest letters that
   open each app.
 
+### "Couldn't open" and an app's name
+
+Android wouldn't start the app. It was probably uninstalled or turned off
+since Last Launcher last read your apps, or it's a work app and the work
+profile is paused. Turn the work profile back on, or hold the app in the
+drawer and choose **App info** to see what's up with it.
+
 ### "Apps starting with these letters can't be found while this is on."
 
 You're setting up a search prefix that starts like some of your apps'

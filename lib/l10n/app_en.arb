@@ -81,6 +81,12 @@
   "drawerModeList": "List",
   "searchOnlyMode": "Search only",
   "prefixNoApp": "No app can open this",
+  "launchFailed": "Couldn't open {app}",
+  "@launchFailed": {
+    "placeholders": {
+      "app": {"type": "String"}
+    }
+  },
   "prefixTypeWork": "Work apps",
   "prefixTypePersonal": "Personal apps",
   "searchPrefixes": "Search prefixes",

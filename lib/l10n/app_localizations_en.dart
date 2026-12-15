@@ -228,6 +228,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get prefixNoApp => 'No app can open this';
 
   @override
+  String launchFailed(String app) {
+    return 'Couldn\'t open $app';
+  }
+
+  @override
   String get prefixTypeWork => 'Work apps';
 
   @override
