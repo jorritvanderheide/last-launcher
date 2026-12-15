@@ -10,8 +10,14 @@ import 'package:last_launcher/shared/data/models.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _FakeAppChannel extends AppChannel {
+  _FakeAppChannel(this.extra);
+
+  final int extra;
+
   @override
   Future<List<AppInfo>> getInstalledApps() async => [
+    for (var i = 0; i < extra; i++)
+      AppInfo(packageName: 'org.app$i', label: 'App $i'),
     const AppInfo(packageName: 'org.maps', label: 'Maps'),
     const AppInfo(packageName: 'org.mail', label: 'Mail'),
     const AppInfo(packageName: 'org.notes', label: 'Notes'),
@@ -23,12 +29,16 @@ class _FakeAppChannel extends AppChannel {
 
 const _screen = Size(400, 800);
 
+/// What the drawer tells the shell about its list, for closing it.
+late ValueNotifier<bool> _atTop;
+
 /// Pumps the drawer, open, with [keyboard] high a keyboard over it.
 Future<void> _pump(
   WidgetTester tester, {
   bool? atBottom,
   double keyboard = 0,
   double? sheetHeight,
+  int extraApps = 0,
 }) async {
   tester.view.physicalSize = _screen;
   tester.view.devicePixelRatio = 1;
@@ -39,7 +49,7 @@ Future<void> _pump(
   });
   final prefs = await SharedPreferences.getInstance();
   final settings = SettingsState(prefs);
-  final apps = AppListState(_FakeAppChannel(), prefs)
+  final apps = AppListState(_FakeAppChannel(extraApps), prefs)
     ..applyPrefs(settings.searchPrefs);
   await apps.loadApps();
   await tester.pumpWidget(
@@ -63,7 +73,7 @@ Future<void> _pump(
               homeState: HomeState(prefs),
               settingsState: settings,
               isOpen: true,
-              isAtTop: ValueNotifier(true),
+              isAtTop: _atTop = ValueNotifier(true),
               onLaunch: (_, {isWorkApp = false, shortcutId}) {},
               onOpenAppInfo: (_) {},
               onRemoveShortcut: (_) {},
@@ -114,6 +124,19 @@ void main() {
     await _pump(tester, sheetHeight: 60);
     expect(tester.takeException(), isNull);
     expect(_field(tester).bottom, lessThanOrEqualTo(_screen.height));
+  });
+
+  testWidgets('a list narrowed back to its top can be swiped closed again', (
+    tester,
+  ) async {
+    await _pump(tester, extraApps: 40);
+    await tester.drag(find.text('App 0'), const Offset(0, -300));
+    await tester.pumpAndSettle();
+    expect(_atTop.value, isFalse);
+
+    await tester.enterText(find.byType(TextField), 'map');
+    await tester.pumpAndSettle();
+    expect(_atTop.value, isTrue);
   });
 
   testWidgets('with Search at the bottom off, it is at the top', (

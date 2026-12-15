@@ -119,6 +119,15 @@ class HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  /// At the top or bottom, the system bar the apps keep clear of.
+  EdgeInsets _clearance(BuildContext context, VerticalPosition vertical) {
+    final bars = MediaQuery.paddingOf(context);
+    return EdgeInsets.only(
+      top: vertical == VerticalPosition.top ? bars.top : 0,
+      bottom: vertical == VerticalPosition.bottom ? bars.bottom : 0,
+    );
+  }
+
   /// Home's apps where Alignment and Vertical alignment put them. At the
   /// top or bottom they keep clear of the system bars.
   Widget _positioned(
@@ -126,12 +135,8 @@ class HomeScreenState extends State<HomeScreen> {
     VerticalPosition vertical,
     Widget child,
   ) {
-    final bars = MediaQuery.paddingOf(context);
     return Padding(
-      padding: EdgeInsets.only(
-        top: vertical == VerticalPosition.top ? bars.top : 0,
-        bottom: vertical == VerticalPosition.bottom ? bars.bottom : 0,
-      ),
+      padding: _clearance(context, vertical),
       child: Align(
         alignment: Alignment(
           AppearanceScope.of(context).labelAlignX,
@@ -152,16 +157,21 @@ class HomeScreenState extends State<HomeScreen> {
       resizeToAvoidBottomInset: false,
       body: LayoutBuilder(
         builder: (context, constraints) {
-          // updateMaxApps is a pure setter (no notifyListeners), so calling
-          // it inside build is safe and avoids the postFrameCallback queue.
-          widget.homeState.updateMaxApps(
-            constraints.maxHeight,
-            itemHeight: AppLabel.itemHeightFor(AppLabel.fontSizeOf(context)),
-          );
           return ValueListenableBuilder(
             valueListenable: widget.settingsState.verticalAlignment,
-            builder: (context, vertical, child) =>
-                _positioned(context, vertical, child!),
+            builder: (context, vertical, child) {
+              // updateMaxApps is a pure setter (no notifyListeners), so
+              // calling it inside build is safe and avoids the
+              // postFrameCallback queue. The apps get what's left once
+              // they keep clear of the system bars.
+              widget.homeState.updateMaxApps(
+                constraints.maxHeight - _clearance(context, vertical).vertical,
+                itemHeight: AppLabel.itemHeightFor(
+                  AppLabel.fontSizeOf(context),
+                ),
+              );
+              return _positioned(context, vertical, child!);
+            },
             child: ListenableBuilder(
               listenable: _mergedState,
               builder: (context, _) {

@@ -175,6 +175,14 @@ class _AppDrawerSheetState extends State<AppDrawerSheet>
   }
 
   void _onSearchChanged(String query) {
+    // A list that shrinks to fit snaps back to its top during layout, which
+    // tells no scroll listener; without this the drawer, still marked as
+    // scrolled, couldn't be swiped closed.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      widget.isAtTop.value =
+          !_scrollController.hasClients || _scrollController.offset <= 0;
+    });
     // Hold off while the query may still become a prefix ("g" on the way to
     // "g "), or its first letter would launch an app.
     final waiting = widget.appListState.mayBecomePrefix(query);

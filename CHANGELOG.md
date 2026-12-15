@@ -21,6 +21,8 @@ shorter version of the same notes, from `fastlane/metadata/android/`.
 - When an app can't be opened, because it was uninstalled or turned off, or
   it's in a paused work profile, Last Launcher now says so instead of doing
   nothing.
+- The app drawer can be swiped closed again after you scroll its list and
+  then type until the results fit.
 
 ## 1.5.0
 

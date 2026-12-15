@@ -198,6 +198,8 @@ class SyncedTaskStore extends TaskStore {
       }
       _hidden = pruneHidden(_hidden, _synced);
       await _saveView();
+      // Another list may have been chosen while that was written.
+      if (_closed) return;
     }
     _status = status;
     onChanged();

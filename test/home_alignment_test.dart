@@ -10,6 +10,7 @@ import 'package:last_launcher/l10n/app_localizations.dart';
 import 'package:last_launcher/shared/data/app_channel.dart';
 import 'package:last_launcher/shared/data/models.dart';
 import 'package:last_launcher/shared/widgets/appearance_scope.dart';
+import 'package:last_launcher/shared/widgets/app_label.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _FakeAppChannel extends AppChannel {
@@ -23,6 +24,9 @@ class _FakeAppChannel extends AppChannel {
 }
 
 const _statusBar = 40.0;
+
+/// Home's pins, from the last pump.
+late HomeState _home;
 
 /// Pumps home with Maps pinned and [position] chosen, and returns where the
 /// top of Maps' row ends up.
@@ -52,7 +56,7 @@ Future<double> _rowTop(WidgetTester tester, VerticalPosition position) async {
           terminalPrompt: false,
           animate: false,
           child: HomeScreen(
-            homeState: HomeState(prefs),
+            homeState: _home = HomeState(prefs),
             appListState: apps,
             settingsState: settings,
             moduleDeps: ModuleDeps(
@@ -93,5 +97,22 @@ void main() {
       await _rowTop(tester, VerticalPosition.top),
       greaterThanOrEqualTo(_statusBar),
     );
+  });
+
+  testWidgets('at the top, as many apps fit as there is room below the bar', (
+    tester,
+  ) async {
+    // Short enough that the bar costs a row: 7 rows fit in 400, 6 in 360.
+    tester.view.physicalSize = const Size(400, 400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final height =
+        tester.view.physicalSize.height / tester.view.devicePixelRatio;
+    await _rowTop(tester, VerticalPosition.top);
+    final fit = ((height - _statusBar) / AppLabel.itemHeightFor(28))
+        .floor()
+        .clamp(1, 10);
+    expect(fit, 6);
+    expect(_home.maxPinnedApps, fit);
   });
 }
