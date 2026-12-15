@@ -35,7 +35,7 @@ flowchart TD
     UI --> rules[Pure rules<br/>search, ranking, hints, prefixes, gestures, subtasks, synced tasks, backup]
     state --> rules
     state --> channel[AppChannel<br/>lib/shared/data/app_channel.dart]
-    channel -->|MethodChannel nl.bw20.last_launcher/apps| kotlin[MainActivity.kt<br/>apps, shortcuts, launching, pickers]
+    channel -->|MethodChannel nl.bw20.last_launcher/apps| kotlin[MainActivity.kt<br/>and a handler per concern: apps, system, files, tasks]
     kotlin --> tasks[TaskProviders.kt<br/>Tasks.org, OpenTasks]
     kotlin --> lock[LockAccessibilityService.kt]
 ```
@@ -70,9 +70,14 @@ flowchart TD
 | `widgets/` | Rows, the search field, the look (`appearance_scope.dart`) and the scanlines |
 | `lib/l10n/` | The interface in English, Dutch and Simplified Chinese: `.arb` files and the Dart generated from them, which is committed |
 | **`android/app/src/main/kotlin/nl/bw20/last_launcher/`** | **The Kotlin side** |
-| `MainActivity.kt` | Answers the method channel: the apps of every profile (skipping a paused work profile) and their shortcuts, launching, App info, quick settings, fullscreen, the system accent, links and app searches for prefixes, the file pickers, the task permission, and whether this is the default launcher. Tells the Dart side when home is pressed (`goHome`), the system asks for the settings (`openSettings`) or the synced tasks changed (`tasksChanged`) |
+| `MainActivity.kt` | Sets up the window, and hands each method call to the handler for its concern. Tells the Dart side when home is pressed (`goHome`), the system asks for the settings (`openSettings`) or the synced tasks changed (`tasksChanged`) |
+| `AppsHandler.kt` | The apps of every profile (skipping a paused work profile) and their shortcuts, launching, App info, links and app searches for prefixes, and whether this is the default launcher |
+| `SystemHandler.kt` | Fullscreen, the system accent, quick settings, and locking the screen through the accessibility service |
+| `FilesHandler.kt` | The file pickers for backups |
+| `TasksHandler.kt` | The task permission, and the calls to `TaskProviders.kt`, off the main thread |
+| `ChannelHandler.kt` | What a handler is, and `required`, for an argument a call can't do without |
 | `PinShortcutActivity.kt` | Asks you about an "Add to home screen" request, and accepts it if you say yes. Its words are Android strings, in `res/values` and `res/values-nl` |
-| `TaskProviders.kt` | Reads and writes one list in Tasks.org or OpenTasks, through their OpenTasks provider, and watches it for changes. `MainActivity` runs its calls off the main thread, since the tasks app may have to start first |
+| `TaskProviders.kt` | Reads and writes one list in Tasks.org or OpenTasks, through their OpenTasks provider, and watches it for changes. `TasksHandler` runs its calls off the main thread, since the tasks app may have to start first |
 | `LockAccessibilityService.kt` | Locks the screen |
 | `test/` | Tests, named after what they test |
 | `fastlane/metadata/android/` | The store listings, in English and Dutch |
@@ -90,7 +95,7 @@ flowchart TD
    with Extra character, for one more letter that keeps the same app.
 3. Enter opens the first result, or runs the prefix's action.
 4. `LauncherShell` asks `AppChannel.launchApp`, and closes the drawer.
-5. `MainActivity` opens the app, through `LauncherApps` in the work profile
+5. `AppsHandler` opens the app, through `LauncherApps` in the work profile
    for a work app, or the shortcut, for one.
 
 ## Rules
