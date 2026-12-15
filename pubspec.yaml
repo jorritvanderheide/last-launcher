@@ -1,7 +1,7 @@
 name: last_launcher
 description: Last Launcher
 publish_to: "none"
-version: 1.6.1+23
+version: 1.6.2+24
 
 environment:
   sdk: ^3.11.0

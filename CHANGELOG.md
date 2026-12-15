@@ -4,7 +4,7 @@ What changed in each release of Last Launcher, newest first. What counts as
 breaking is in [Compatibility](docs/compatibility.md). The stores show a
 shorter version of the same notes, from `fastlane/metadata/android/`.
 
-## Unreleased
+## 1.6.2
 
 - With **Search at the bottom**, a swipe on an app list that only runs past
   the screen because the keyboard is up sends the keyboard away and nothing

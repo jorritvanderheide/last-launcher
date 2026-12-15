@@ -1,0 +1,7 @@
+## Changes
+
+- New: the search field is at the top again to start with
+- Fix: with Search at the bottom, the list reads from the top again
+- Fix: swipe down at the top to close the app drawer again
+- Fix: a swipe only sends the keyboard away, without the list jumping
+- Fix: App drawer in settings no longer says None
