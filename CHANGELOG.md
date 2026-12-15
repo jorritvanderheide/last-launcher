@@ -4,7 +4,7 @@ What changed in each release of Last Launcher, newest first. What counts as
 breaking is in [Compatibility](docs/compatibility.md). The stores show a
 shorter version of the same notes, from `fastlane/metadata/android/`.
 
-## Unreleased
+## 1.6.0
 
 - The search field in the app drawer is now at the bottom, right above the
   keyboard, where your thumb is. Turn off **Search at the bottom**, under App

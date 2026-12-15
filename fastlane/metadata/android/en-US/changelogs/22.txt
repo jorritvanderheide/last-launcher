@@ -1,0 +1,8 @@
+## Changes
+
+- New: the search field sits at the bottom, above the keyboard
+- New: Vertical alignment for the apps on home
+- New: Tint background, to keep it black with Accent color on
+- New: says so when an app can't be opened
+- Fix: no more stalls when coming back to home with many apps
+- Fix: the app drawer can be swiped closed after narrowing a search
