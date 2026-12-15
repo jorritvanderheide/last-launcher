@@ -24,6 +24,7 @@ class _FakeAppChannel extends AppChannel {
 }
 
 const _statusBar = 40.0;
+const _navigationBar = 20.0;
 
 /// Home's pins, from the last pump.
 late HomeState _home;
@@ -48,7 +49,7 @@ Future<double> _rowTop(WidgetTester tester, VerticalPosition position) async {
       home: MediaQuery(
         data: const MediaQueryData(
           size: Size(400, 800),
-          padding: EdgeInsets.only(top: _statusBar, bottom: 20),
+          padding: EdgeInsets.only(top: _statusBar, bottom: _navigationBar),
         ),
         child: AppearanceScope(
           labelFontSize: 28,
@@ -92,27 +93,48 @@ void main() {
     expect(bottom, greaterThan(height * 3 / 4));
   });
 
-  testWidgets('at the top, apps stay clear of the status bar', (tester) async {
+  testWidgets('at the top, a row of room under the status bar', (tester) async {
     expect(
       await _rowTop(tester, VerticalPosition.top),
-      greaterThanOrEqualTo(_statusBar),
+      closeTo(_statusBar + AppLabel.itemHeightFor(28), 12),
     );
   });
 
-  testWidgets('at the top, as many apps fit as there is room below the bar', (
+  testWidgets('at the bottom, a row of room above the navigation bar', (
     tester,
   ) async {
-    // Short enough that the bar costs a row: 7 rows fit in 400, 6 in 360.
-    tester.view.physicalSize = const Size(400, 400);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
     final height =
         tester.view.physicalSize.height / tester.view.devicePixelRatio;
-    await _rowTop(tester, VerticalPosition.top);
-    final fit = ((height - _statusBar) / AppLabel.itemHeightFor(28))
-        .floor()
-        .clamp(1, 10);
-    expect(fit, 6);
-    expect(_home.maxPinnedApps, fit);
+    await _rowTop(tester, VerticalPosition.bottom);
+    expect(
+      tester.getBottomLeft(find.text('Maps')).dy,
+      closeTo(height - _navigationBar - AppLabel.itemHeightFor(28), 12),
+    );
   });
+
+  testWidgets(
+    'at the top or bottom, as many apps fit as there is room between',
+    (tester) async {
+      // 7 rows fit in 400; with both bars and a row at each end, 4 do.
+      tester.view.physicalSize = const Size(400, 400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final height =
+          tester.view.physicalSize.height / tester.view.devicePixelRatio;
+      await _rowTop(tester, VerticalPosition.top);
+      final row = AppLabel.itemHeightFor(28);
+      final fit = ((height - _statusBar - _navigationBar - 2 * row) / row)
+          .floor()
+          .clamp(1, 10);
+      expect(fit, 4);
+      expect(_home.maxPinnedApps, fit);
+
+      await _rowTop(tester, VerticalPosition.bottom);
+      expect(_home.maxPinnedApps, fit);
+
+      // In the middle, home keeps the whole height, as it always had.
+      await _rowTop(tester, VerticalPosition.middle);
+      expect(_home.maxPinnedApps, (height / row).floor());
+    },
+  );
 }

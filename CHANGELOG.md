@@ -13,6 +13,9 @@ shorter version of the same notes, from `fastlane/metadata/android/`.
   middle of the app drawer, half faded.
 - Scrolling the app drawer no longer makes the keyboard pop back up when your
   apps all fit once it's gone. Tap the search field to bring it back.
+- With **Vertical alignment** at the top or the bottom, the apps on home keep
+  an empty row's room from the edges of the screen, and as many fit as there's
+  room for in between.
 
 ## 1.6.0
 

@@ -119,13 +119,15 @@ class HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  /// At the top or bottom, the system bar the apps keep clear of.
+  /// At the top or bottom, the room kept free at both ends: the system bar,
+  /// and an empty row's height, which grows with Text size. The apps, and
+  /// how many fit, are worked out in what's left. In the middle there's
+  /// room enough around them anyway.
   EdgeInsets _clearance(BuildContext context, VerticalPosition vertical) {
+    if (vertical == VerticalPosition.middle) return EdgeInsets.zero;
     final bars = MediaQuery.paddingOf(context);
-    return EdgeInsets.only(
-      top: vertical == VerticalPosition.top ? bars.top : 0,
-      bottom: vertical == VerticalPosition.bottom ? bars.bottom : 0,
-    );
+    final row = AppLabel.itemHeightFor(AppLabel.fontSizeOf(context));
+    return EdgeInsets.only(top: bars.top + row, bottom: bars.bottom + row);
   }
 
   /// Home's apps where Alignment and Vertical alignment put them. At the
