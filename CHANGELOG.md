@@ -6,6 +6,10 @@ shorter version of the same notes, from `fastlane/metadata/android/`.
 
 ## Unreleased
 
+- Last Launcher no longer stalls when you come back to home or close the app
+  drawer, which you could notice on a phone with a lot of apps. With Quick
+  launch hints on, the hints are only worked out again after your apps or
+  settings change.
 - When an app can't be opened, because it was uninstalled or turned off, or
   it's in a paused work profile, Last Launcher now says so instead of doing
   nothing.

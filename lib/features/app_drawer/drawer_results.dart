@@ -43,19 +43,22 @@ DrawerResults drawerResults(
     matchOriginal: matchOriginal,
   );
 
-  final hints = settings.quickLaunchHintsActive
-      ? _hints(
-          // Hints have to tell apart everything typing could find, which
-          // with Include hidden apps is hidden apps too.
-          includeHidden && !expandSearch
-              ? apps.search('', includeHidden: true)
-              : matches,
-          query: query,
-          searchTerm: searchTerm,
-          labelOf: labelOf,
-          matchOriginal: matchOriginal,
-        )
-      : const <String, SubstringHint?>{};
+  Map<String, SubstringHint?> queryHints() => _hints(
+    // Hints have to tell apart everything typing could find, which with
+    // Include hidden apps is hidden apps too.
+    includeHidden && !expandSearch
+        ? apps.search('', includeHidden: true)
+        : matches,
+    query: query,
+    searchTerm: searchTerm,
+    labelOf: labelOf,
+    matchOriginal: matchOriginal,
+  );
+  final hints = !settings.quickLaunchHintsActive
+      ? const <String, SubstringHint?>{}
+      : query.isEmpty
+      ? _listHints(apps, queryHints)
+      : queryHints();
 
   final shown = !expandSearch && settings.hidePinnedFromDrawer.value
       ? [
@@ -77,6 +80,24 @@ DrawerResults drawerResults(
     labels: labels,
     hints: hints,
   );
+}
+
+/// The hints for the whole list, by the [AppListState] they're for: they
+/// take longest, growing with the square of the number of apps, so they're
+/// only worked out again once something they depend on changed. Everything
+/// they depend on is in [AppListState], the search settings included.
+final _listHintsCache =
+    Expando<({int revision, Map<String, SubstringHint?> hints})>();
+
+Map<String, SubstringHint?> _listHints(
+  AppListState apps,
+  Map<String, SubstringHint?> Function() compute,
+) {
+  final cached = _listHintsCache[apps];
+  if (cached != null && cached.revision == apps.revision) return cached.hints;
+  final hints = compute();
+  _listHintsCache[apps] = (revision: apps.revision, hints: hints);
+  return hints;
 }
 
 Map<String, SubstringHint?> _hints(

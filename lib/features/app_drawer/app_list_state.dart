@@ -89,13 +89,38 @@ class AppListState extends ChangeNotifier {
     );
   }
 
+  /// Goes up with every change, so what's worked out from the apps can
+  /// tell when to work it out again.
+  int get revision => _revision;
+  var _revision = 0;
+
+  @override
+  void notifyListeners() {
+    _revision++;
+    super.notifyListeners();
+  }
+
+  static bool _sameApps(List<AppInfo> a, List<AppInfo> b) {
+    if (a.length != b.length) return false;
+    String entry(AppInfo app) => '${app.key}\n${app.label}';
+    return {for (final app in a) entry(app)}.containsAll(b.map(entry));
+  }
+
   Future<void> loadApps() async {
     if (_loading) return;
     _loading = true;
     try {
       // A copy, since it gets sorted.
-      _allApps = [...await _channel.getInstalledApps()];
-      _hasWorkProfile = await _channel.hasWorkProfile();
+      final apps = [...await _channel.getInstalledApps()];
+      final hasWorkProfile = await _channel.hasWorkProfile();
+      // Read again every time the launcher comes back to the front, and
+      // most times nothing changed: then nothing worked out from the apps
+      // has to be worked out again.
+      if (hasWorkProfile == _hasWorkProfile && _sameApps(apps, _allApps)) {
+        return;
+      }
+      _allApps = apps;
+      _hasWorkProfile = hasWorkProfile;
       _sortApps();
       _pruneOrphanedState();
       notifyListeners();

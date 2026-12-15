@@ -15,7 +15,7 @@ class _FakeAppChannel extends AppChannel {
   final bool workProfile;
 
   @override
-  Future<List<AppInfo>> getInstalledApps() async => apps;
+  Future<List<AppInfo>> getInstalledApps() async => [...apps];
 
   @override
   Future<bool> hasWorkProfile() async => workProfile;
@@ -61,6 +61,37 @@ void main() {
     );
     expect(drawer.hints(), isEmpty);
     expect(drawer.hints('al'), isEmpty);
+  });
+
+  group('hints for the whole list', () {
+    test('are worked out once, until something changes', () async {
+      final drawer = await _drawer([
+        const AppInfo(packageName: 'a', label: 'Alpha'),
+        const AppInfo(packageName: 'b', label: 'Beta'),
+      ]);
+      final first = drawer.hints();
+      expect(identical(drawer.hints(), first), isTrue);
+
+      drawer.apps.setCustomLabel(AppInfo.keyFor('b'), 'Alphas');
+      final renamed = drawer.hints();
+      expect(identical(renamed, first), isFalse);
+      // Every part of Alpha is in Alphas now, so nothing tells it apart.
+      expect(first['a|false'], isNotNull);
+      expect(renamed['a|false'], isNull);
+    });
+
+    test('survive coming back with the same apps installed', () async {
+      final drawer = await _drawer([
+        const AppInfo(packageName: 'a', label: 'Alpha'),
+      ]);
+      final first = drawer.hints();
+      final revision = drawer.apps.revision;
+
+      await drawer.apps.loadApps();
+
+      expect(drawer.apps.revision, revision);
+      expect(identical(drawer.hints(), first), isTrue);
+    });
   });
 
   group('hints exclude hidden apps', () {

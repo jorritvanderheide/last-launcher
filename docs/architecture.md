@@ -89,7 +89,9 @@ flowchart TD
    `drawerResults` searches once: the prefix split off, the names matched
    with accents folded away, the quick launch hints, and the result ranked.
    The list, auto-launch and Enter all use that one `DrawerResults`, so they
-   agree on which app a query means.
+   agree on which app a query means. The hints for the whole list take
+   longest, so they're kept until `AppListState.revision` says something
+   changed.
 2. If auto-launch is on and one app is left, it opens. It waits while the
    query could still become a search prefix (`g` on the way to `g `), and,
    with Extra character, for one more letter that keeps the same app.
