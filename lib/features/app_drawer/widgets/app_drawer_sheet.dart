@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:last_launcher/l10n/app_localizations.dart';
 import 'package:last_launcher/features/app_drawer/app_list_state.dart';
+import 'package:last_launcher/features/app_drawer/drawer_results.dart';
 import 'package:last_launcher/features/app_drawer/prefix_names.dart';
 import 'package:last_launcher/features/app_drawer/prefixes.dart';
 import 'package:last_launcher/features/app_drawer/ranking.dart';
@@ -70,14 +71,20 @@ class _AppDrawerSheetState extends State<AppDrawerSheet>
   String? _prevMatchKey;
   SubstringHint? _stableHint;
 
-  /// Ranked results for the current query, rebuilt lazily whenever any of the
-  /// states feeding them notifies. See [_results].
+  /// Results for the query in [_cachedResults]: thrown away whenever any of
+  /// the states feeding them notifies. See [_results].
   DrawerResults? _cachedResults;
 
   late final Listenable _mergedState = Listenable.merge([
     widget.appListState,
     widget.settingsState,
     widget.homeState,
+  ]);
+
+  /// What the list rebuilds on: those states, and the query being typed.
+  late final Listenable _shown = Listenable.merge([
+    _mergedState,
+    _textController,
   ]);
 
   bool get _searchOnly => widget.settingsState.searchOnly.value;
@@ -137,50 +144,22 @@ class _AppDrawerSheetState extends State<AppDrawerSheet>
   // ------------------------------------------------------------------
 
   /// The one list everything reads: what's drawn, what auto-launch fires on
-  /// and what submitting launches. Recomputed at most once per change to the
-  /// app list, the settings or the pinned apps.
-  DrawerResults get _results => _cachedResults ??= _buildResults();
-
-  void _invalidateResults() => _cachedResults = null;
-
-  DrawerResults _buildResults() {
-    final appList = widget.appListState;
-    final settings = widget.settingsState;
-    final query = appList.query;
-    // An action prefix is offered on its own, in place of apps.
-    if (appList.parseQuery(query).action case final action?) {
-      return DrawerResults(
-        apps: const [],
-        query: query,
-        searchTerm: '',
-        action: action,
-      );
+  /// and what submitting launches. Searched once per query, and again after
+  /// a change to the app list, the settings or the pinned apps.
+  DrawerResults get _results {
+    final query = _textController.text;
+    if (_cachedResults case final cached? when cached.query == query) {
+      return cached;
     }
-    final expandSearch =
-        query.isNotEmpty && settings.includeHiddenInSearch.value;
-    var matches = appList.search(
+    return _cachedResults = drawerResults(
       query,
-      includeHidden: expandSearch,
-      matchOriginal: settings.matchOriginalName.value,
-    );
-    if (!expandSearch && settings.hidePinnedFromDrawer.value) {
-      matches = matches
-          .where((a) => !widget.homeState.isPinned(a.key))
-          .toList();
-    }
-    final searchTerm = appList.parseQuery(query).searchTerm;
-    return DrawerResults(
-      apps: rankApps(
-        apps: matches,
-        searchTerm: searchTerm,
-        hints: appList.hints,
-        sortByHint: searchTerm.isNotEmpty && settings.quickLaunchHintsActive,
-        searchLabel: (app) => appList.displayLabelForSearch(app, query),
-      ),
-      query: query,
-      searchTerm: searchTerm,
+      apps: widget.appListState,
+      settings: widget.settingsState,
+      home: widget.homeState,
     );
   }
+
+  void _invalidateResults() => _cachedResults = null;
 
   // ------------------------------------------------------------------
   // Input
@@ -194,7 +173,6 @@ class _AppDrawerSheetState extends State<AppDrawerSheet>
   }
 
   void _onSearchChanged(String query) {
-    widget.appListState.filter(query);
     // Hold off while the query may still become a prefix ("g" on the way to
     // "g "), or its first letter would launch an app.
     final waiting = widget.appListState.mayBecomePrefix(query);
@@ -215,7 +193,7 @@ class _AppDrawerSheetState extends State<AppDrawerSheet>
       return;
     }
     _prevMatchKey = only.key;
-    _stableHint = _queryMatchHint(only, query);
+    _stableHint = _queryMatchHint(only, _results);
   }
 
   void _onSubmit() {
@@ -248,11 +226,11 @@ class _AppDrawerSheetState extends State<AppDrawerSheet>
   // Hints
   // ------------------------------------------------------------------
 
-  SubstringHint? _queryMatchHint(AppInfo app, String query) {
-    final searchTerm = widget.appListState.parseQuery(query).searchTerm;
+  SubstringHint? _queryMatchHint(AppInfo app, DrawerResults results) {
+    final searchTerm = results.searchTerm;
     if (searchTerm.isEmpty) return null;
     final foldedTerm = foldForSearch(searchTerm);
-    final label = widget.appListState.displayLabelForSearch(app, query);
+    final label = results.labelOf(app);
     final foldedLabel = foldForSearch(label);
     final start =
         (!foldedLabel.startsWith(foldedTerm) &&
@@ -373,11 +351,8 @@ class _AppDrawerSheetState extends State<AppDrawerSheet>
         (widget.settingsState.hidePinnedFromDrawer.value &&
             widget.homeState.isPinned(app.key));
     final showHint = widget.settingsState.quickLaunchHintsActive;
-    final searchLabel = widget.appListState.displayLabelForSearch(
-      app,
-      results.query,
-    );
-    final hint = showHint ? widget.appListState.hints[app.key] : null;
+    final searchLabel = results.labelOf(app);
+    final hint = showHint ? results.hints[app.key] : null;
     final opacity = showHint && (dimmed || hint == null) ? _dimmedOpacity : 1.0;
 
     if (_activeAppKey == app.key) {
@@ -476,7 +451,7 @@ class _AppDrawerSheetState extends State<AppDrawerSheet>
                     // Search-only mode shows no list, but an action is only
                     // run by tapping it, so its row still appears.
                     ListenableBuilder(
-                      listenable: _mergedState,
+                      listenable: _shown,
                       builder: (context, _) => switch (_results.action) {
                         final action? => _buildActionRow(context, action),
                         null => const SizedBox.shrink(),
@@ -504,7 +479,7 @@ class _AppDrawerSheetState extends State<AppDrawerSheet>
                   },
                   child: FadeOverflow(
                     child: ListenableBuilder(
-                      listenable: _mergedState,
+                      listenable: _shown,
                       builder: (context, _) {
                         final results = _results;
                         if (results.action case final action?) {

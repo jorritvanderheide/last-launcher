@@ -50,9 +50,9 @@ flowchart TD
 | `shell_gestures.dart` | What a drag becomes, where it follows the finger and where it settles |
 | `home_state.dart`, `screens/home_screen.dart` | The pinned apps, how many fit, and the home screen |
 | **`lib/features/app_drawer/`** | **Search** |
-| `search.dart`, `ranking.dart` | Matching a query against names, and the order of the results (`DrawerResults`) |
+| `search.dart`, `ranking.dart`, `drawer_results.dart` | Matching a query against names, the order of the results, and what the drawer shows for a query (`DrawerResults`) |
 | `prefixes.dart`, `prefix_names.dart` | Search prefixes and what they do |
-| `app_list_state.dart` | The installed apps, custom labels, hidden apps and the current query |
+| `app_list_state.dart` | The installed apps, custom labels and hidden apps |
 | `widgets/app_drawer_sheet.dart` | The drawer: its list, auto-launch and Enter |
 | **`lib/features/modules/`** | **The sides of home** |
 | `module_kind.dart`, `launcher_module.dart`, `none_module.dart` | What can sit on a side and what is stored about it (`ModuleKind`, plain Dart), and what each one shows (`LauncherModule`, from `moduleFor`) |
@@ -80,11 +80,11 @@ flowchart TD
 
 ## A search, from keystroke to app
 
-1. The search field hands each change to `AppListState.filter`, and the
-   drawer builds `DrawerResults` once for the query: the prefix split off,
-   the names matched with accents folded away, and ranked. The list,
-   auto-launch and Enter all use that one result, so they agree on which app
-   a query means.
+1. The query is the drawer's own search field. For each change,
+   `drawerResults` searches once: the prefix split off, the names matched
+   with accents folded away, the quick launch hints, and the result ranked.
+   The list, auto-launch and Enter all use that one `DrawerResults`, so they
+   agree on which app a query means.
 2. If auto-launch is on and one app is left, it opens. It waits while the
    query could still become a search prefix (`g` on the way to `g `), and,
    with Extra character, for one more letter that keeps the same app.

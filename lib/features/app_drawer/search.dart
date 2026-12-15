@@ -194,3 +194,50 @@ List<AppInfo> searchApps(
 }
 
 String _defaultDisplayLabel(AppInfo app) => app.label;
+
+/// The name [query] found [app] by, to show and to rank on: [displayLabel],
+/// or the app's own name when only that one matched. [query] is the raw
+/// query, prefix and all.
+String matchedLabel(
+  AppInfo app,
+  String query, {
+  required String displayLabel,
+  required bool matchOriginal,
+}) {
+  if (!matchOriginal || query.isEmpty) return displayLabel;
+  final label = displayLabel;
+  if (label == app.label) return label;
+
+  final foldedQuery = foldForSearch(query);
+  final foldedLabel = foldForSearch(label);
+  if (foldedLabel.startsWith(foldedQuery)) return label;
+
+  final foldedOriginal = foldForSearch(app.label);
+  if (foldedOriginal.startsWith(foldedQuery)) return app.label;
+
+  final cleanQuery = foldedQuery.replaceAll(_stripPunct, '');
+  final cleanOriginal = cleanQuery.length >= 2
+      ? foldedOriginal.replaceAll(_stripPunct, '')
+      : null;
+  if (cleanQuery.length >= 2) {
+    if (cleanOriginal!.startsWith(cleanQuery) &&
+        !foldedLabel.replaceAll(_stripPunct, '').startsWith(cleanQuery)) {
+      return app.label;
+    }
+  }
+
+  // Query matches via original-name contains but not display-name contains.
+  if (foldedOriginal.contains(foldedQuery) &&
+      !foldedLabel.contains(foldedQuery)) {
+    return app.label;
+  }
+  if (cleanQuery.length >= 2) {
+    final cleanLabel = foldedLabel.replaceAll(_stripPunct, '');
+    if (cleanOriginal!.contains(cleanQuery) &&
+        !cleanLabel.contains(cleanQuery)) {
+      return app.label;
+    }
+  }
+
+  return label;
+}

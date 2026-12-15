@@ -7,7 +7,6 @@ import 'package:last_launcher/features/app_drawer/search.dart';
 import 'package:last_launcher/features/settings/settings_state.dart';
 import 'package:last_launcher/shared/data/app_channel.dart';
 import 'package:last_launcher/shared/data/fold_for_search.dart';
-import 'package:last_launcher/shared/data/hints.dart';
 import 'package:last_launcher/shared/data/models.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -23,7 +22,6 @@ class AppListState extends ChangeNotifier {
   final AppChannel _channel;
   final SharedPreferences _prefs;
   List<AppInfo> _allApps = [];
-  String _query = '';
   bool _loading = false;
 
   /// Owned by [SettingsState]; pushed in through [applyPrefs] at startup and
@@ -36,7 +34,6 @@ class AppListState extends ChangeNotifier {
   bool _hasWorkProfile = false;
   final Map<String, String> _customLabels = {};
   final Set<String> _hiddenApps = {};
-  Map<String, SubstringHint?> _hints = {};
 
   List<AppInfo> get allApps => List.unmodifiable(_allApps);
   Set<String> get workPackages => {
@@ -47,19 +44,15 @@ class AppListState extends ChangeNotifier {
   bool get hasWorkProfile => _hasWorkProfile;
   bool get profilePrefixEnabled =>
       _hasWorkProfile && !_searchPrefs.hidePersonalWhenWorkActive;
-  String get query => _query;
 
   List<AppInfo> get hiddenApps =>
       _allApps.where((a) => _hiddenApps.contains(a.key)).toList();
-
-  Map<String, SubstringHint?> get hints => _hints;
 
   /// [key] is an entry's [AppInfo.key].
   bool isHidden(String key) => _hiddenApps.contains(key);
 
   void applyPrefs(SearchPrefs prefs) {
     _searchPrefs = prefs;
-    _computeHints();
     notifyListeners();
   }
 
@@ -100,11 +93,11 @@ class AppListState extends ChangeNotifier {
     if (_loading) return;
     _loading = true;
     try {
-      _allApps = await _channel.getInstalledApps();
+      // A copy, since it gets sorted.
+      _allApps = [...await _channel.getInstalledApps()];
       _hasWorkProfile = await _channel.hasWorkProfile();
       _sortApps();
       _pruneOrphanedState();
-      _computeHints();
       notifyListeners();
     } catch (e) {
       debugPrint('Failed to load installed apps: $e');
@@ -121,7 +114,6 @@ class AppListState extends ChangeNotifier {
     _loadCustomLabels();
     _loadHiddenApps();
     _sortApps();
-    _computeHints();
     notifyListeners();
   }
 
@@ -170,18 +162,6 @@ class AppListState extends ChangeNotifier {
     }
   }
 
-  void filter(String query) {
-    _query = query;
-    _computeHints();
-    notifyListeners();
-  }
-
-  void clearFilter() {
-    _query = '';
-    _computeHints();
-    notifyListeners();
-  }
-
   /// An empty [label] goes back to the app's own name.
   void setCustomLabel(String key, String label) {
     if (label.isEmpty) {
@@ -190,21 +170,18 @@ class AppListState extends ChangeNotifier {
       _customLabels[key] = label;
     }
     _sortApps();
-    _computeHints();
     notifyListeners();
     _saveCustomLabels();
   }
 
   void hideApp(String key) {
     _hiddenApps.add(key);
-    _computeHints();
     notifyListeners();
     _saveHiddenApps();
   }
 
   void unhideApp(String key) {
     _hiddenApps.remove(key);
-    _computeHints();
     notifyListeners();
     _saveHiddenApps();
   }
@@ -225,88 +202,6 @@ class AppListState extends ChangeNotifier {
 
   String displayLabel(AppInfo app) {
     return displayLabelFor(app.key, app.label);
-  }
-
-  String displayLabelForSearch(AppInfo app, String query) {
-    if (!_searchPrefs.matchOriginal || query.isEmpty) return displayLabel(app);
-    final label = displayLabel(app);
-    if (label == app.label) return label;
-
-    final foldedQuery = foldForSearch(query);
-    final foldedLabel = foldForSearch(label);
-    if (foldedLabel.startsWith(foldedQuery)) return label;
-
-    final foldedOriginal = foldForSearch(app.label);
-    if (foldedOriginal.startsWith(foldedQuery)) return app.label;
-
-    final alphaNum = RegExp(r'[^\p{L}\p{N}]', unicode: true);
-    final cleanQuery = foldedQuery.replaceAll(alphaNum, '');
-    final cleanOriginal = cleanQuery.length >= 2
-        ? foldedOriginal.replaceAll(alphaNum, '')
-        : null;
-    if (cleanQuery.length >= 2) {
-      if (cleanOriginal!.startsWith(cleanQuery) &&
-          !foldedLabel.replaceAll(alphaNum, '').startsWith(cleanQuery)) {
-        return app.label;
-      }
-    }
-
-    // Query matches via original-name contains but not display-name contains.
-    if (foldedOriginal.contains(foldedQuery) &&
-        !foldedLabel.contains(foldedQuery)) {
-      return app.label;
-    }
-    if (cleanQuery.length >= 2) {
-      final cleanLabel = foldedLabel.replaceAll(alphaNum, '');
-      if (cleanOriginal!.contains(cleanQuery) &&
-          !cleanLabel.contains(cleanQuery)) {
-        return app.label;
-      }
-    }
-
-    return label;
-  }
-
-  void _computeHints() {
-    Iterable<AppInfo> visible = _searchPrefs.includeHidden
-        ? _allApps
-        : _allApps.where((a) => !_hiddenApps.contains(a.key));
-    if (_searchPrefs.hidePersonalWhenWorkActive && hasWorkApps) {
-      visible = visible.where((a) => a.isWorkApp);
-    }
-    if (_query.isNotEmpty) {
-      final searchTerm = parseQuery(_query).searchTerm;
-      final matching = search(
-        _query,
-        includeHidden: _searchPrefs.includeHidden,
-        matchOriginal: _searchPrefs.matchOriginal,
-      );
-      final displayLabels = matching
-          .map((a) => displayLabelForSearch(a, _query))
-          .toList();
-      final originals = _searchPrefs.matchOriginal
-          ? matching.map((a) => a.label).toList()
-          : displayLabels;
-      final hintList = computeHintsWithQuery(
-        displayLabels,
-        originals,
-        searchTerm,
-      );
-      _hints = {
-        for (var i = 0; i < matching.length; i++) matching[i].key: hintList[i],
-      };
-    } else {
-      final visibleList = visible.toList();
-      final displayLabels = visibleList.map(displayLabel).toList();
-      final originals = _searchPrefs.matchOriginal
-          ? visibleList.map((a) => a.label).toList()
-          : displayLabels;
-      final hintList = computeHints(displayLabels, originals);
-      _hints = {
-        for (var i = 0; i < visibleList.length; i++)
-          visibleList[i].key: hintList[i],
-      };
-    }
   }
 
   void _sortApps() {

@@ -14,6 +14,8 @@ class DrawerResults {
     required this.query,
     required this.searchTerm,
     this.action,
+    this.labels = const {},
+    this.hints = const {},
   });
 
   static const empty = DrawerResults(apps: [], query: '', searchTerm: '');
@@ -30,6 +32,14 @@ class DrawerResults {
 
   /// The query with the profile prefix stripped.
   final String searchTerm;
+
+  /// The name each of [apps] was found by (`matchedLabel`), by [AppInfo.key].
+  final Map<String, String> labels;
+
+  /// Quick launch hints, by [AppInfo.key]; empty while they're off.
+  final Map<String, SubstringHint?> hints;
+
+  String labelOf(AppInfo app) => labels[app.key] ?? app.label;
 
   bool get isEmpty => apps.isEmpty;
 

@@ -195,7 +195,6 @@ class _LauncherShellState extends State<LauncherShell>
     // case is accepted; user can recover by backgrounding the app.
     _isReorderingHome = false;
     _isReorderingTasks = false;
-    widget.appListState.clearFilter();
     _dismissPanelActions();
   }
 
@@ -218,10 +217,7 @@ class _LauncherShellState extends State<LauncherShell>
     _sheetAnim.forward(from: 0);
   }
 
-  void _closeDrawer() {
-    _animateSheetTo(0);
-    widget.appListState.clearFilter();
-  }
+  void _closeDrawer() => _animateSheetTo(0);
 
   // --- Page animation ---
 
