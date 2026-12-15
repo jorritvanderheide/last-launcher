@@ -11,6 +11,8 @@ shorter version of the same notes, from `fastlane/metadata/android/`.
   down on the search field to close the app drawer.
 - **No results** lines up with the apps again, instead of sitting in the
   middle of the app drawer, half faded.
+- Scrolling the app drawer no longer makes the keyboard pop back up when your
+  apps all fit once it's gone. Tap the search field to bring it back.
 
 ## 1.6.0
 

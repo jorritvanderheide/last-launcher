@@ -93,12 +93,16 @@ class SearchFocusController {
     binding.ensureVisualUpdate();
   }
 
-  /// The list scrolled to [offset]: scrolling down dismisses the keyboard,
-  /// coming back to the top brings it back.
-  void scrolled(double offset) {
+  /// The list scrolled to [offset], of [maxExtent] it can scroll: scrolling
+  /// down dismisses the keyboard, coming back to the top brings it back.
+  ///
+  /// A list that can't scroll at all didn't come back: it fits, often only
+  /// because the keyboard went, and was put back at its top. Bringing the
+  /// keyboard back then would shrink the list, and send it away again.
+  void scrolled(double offset, {double maxExtent = double.infinity}) {
     if (offset > dismissOffset) {
       if (node.hasFocus) node.unfocus();
-    } else if (offset <= 0) {
+    } else if (offset <= 0 && maxExtent > 0) {
       _focusIfAllowed();
     }
   }

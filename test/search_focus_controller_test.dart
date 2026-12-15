@@ -70,6 +70,21 @@ void main() {
     expect(controller.hasFocus, isTrue);
   });
 
+  testWidgets('a list that fits once the keyboard is gone leaves it gone', (
+    tester,
+  ) async {
+    final controller = await _mount(tester);
+    await _open(tester, controller);
+    controller.scrolled(SearchFocusController.dismissOffset + 1);
+    await tester.pump();
+
+    // Without the keyboard the whole list fits, and it's put back at its
+    // top. Nobody scrolled back.
+    controller.scrolled(0, maxExtent: 0);
+    await tester.pump();
+    expect(controller.hasFocus, isFalse);
+  });
+
   testWidgets('scrolling within the threshold keeps the keyboard', (
     tester,
   ) async {

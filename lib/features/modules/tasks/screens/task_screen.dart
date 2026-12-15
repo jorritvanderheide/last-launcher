@@ -121,7 +121,10 @@ class TaskScreenState extends State<TaskScreen> {
     if (!_scrollController.hasClients) return;
     if (_isReordering) return;
     if (_activeTaskId != null) setState(() => _activeTaskId = null);
-    _focus.scrolled(_scrollController.offset);
+    _focus.scrolled(
+      _scrollController.offset,
+      maxExtent: _scrollController.position.maxScrollExtent,
+    );
   }
 
   void _onSubmit() {

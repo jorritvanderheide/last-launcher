@@ -172,7 +172,8 @@ class _AppDrawerSheetState extends State<AppDrawerSheet>
     if (!_scrollController.hasClients) return;
     if (_activeAppKey != null) setState(() => _activeAppKey = null);
     _syncAtTop();
-    _focus.scrolled(_scrollController.offset);
+    final position = _scrollController.position;
+    _focus.scrolled(position.pixels, maxExtent: position.maxScrollExtent);
   }
 
   bool get _atBottom => widget.settingsState.searchAtBottom.value;
