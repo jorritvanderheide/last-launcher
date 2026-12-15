@@ -190,6 +190,30 @@ void main() {
     expect(_atTop.value, isTrue);
   });
 
+  testWidgets('scrolling sends the keyboard away without the list jumping', (
+    tester,
+  ) async {
+    // Nine rows: too many with the keyboard up, few enough without it.
+    await _pump(tester, extraApps: 6, keyboard: 300);
+    await tester.tap(find.byType(TextField));
+    await tester.pump();
+    bool focused() => tester
+        .widget<EditableText>(find.byType(EditableText))
+        .focusNode
+        .hasFocus;
+    expect(focused(), isTrue);
+
+    await tester.drag(find.text('App 0'), const Offset(0, -60));
+    await tester.pump();
+    expect(focused(), isFalse);
+    final before = tester.getRect(find.text('App 0')).top;
+
+    // The keyboard goes, and the field drops onto the navigation bar.
+    _keyboard.value = 0;
+    await tester.pumpAndSettle();
+    expect(tester.getRect(find.text('App 0')).top, closeTo(before, 1));
+  });
+
   testWidgets('the search field is at the top by default', (tester) async {
     await _pump(tester, atBottom: null, keyboard: 300);
     expect(_field(tester).top, lessThan(100));

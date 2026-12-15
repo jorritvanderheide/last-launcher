@@ -98,6 +98,7 @@ class _AppDrawerSheetState extends State<AppDrawerSheet>
     super.initState();
     _scrollController.addListener(_onScroll);
     _mergedState.addListener(_invalidateResults);
+    _focus.node.addListener(_onFocusChange);
     WidgetsBinding.instance.addObserver(this);
     if (widget.isOpen) _handleOpened();
   }
@@ -129,8 +130,35 @@ class _AppDrawerSheetState extends State<AppDrawerSheet>
     _scrollController.removeListener(_onScroll);
     _scrollController.dispose();
     _textController.dispose();
+    _focus.node.removeListener(_onFocusChange);
     _focus.dispose();
     super.dispose();
+  }
+
+  /// Room kept at the end of the list for a keyboard that scrolling sent
+  /// away; see [_onFocusChange].
+  double _keyboardGap = 0;
+
+  /// With the field at the bottom, the list gets taller as the keyboard
+  /// goes, so a list that's only a little too long would fit, and jump back
+  /// to its top. So when scrolling sends the keyboard away, the room it took
+  /// stays at the end of the list, and nothing moves. It goes once the
+  /// keyboard is back.
+  void _onFocusChange() {
+    if (!mounted) return;
+    final scrolled =
+        _scrollController.hasClients && _scrollController.offset > 0;
+    final gap =
+        !_focus.node.hasFocus &&
+            widget.settingsState.searchAtBottom.value &&
+            scrolled
+        ? max(
+            0.0,
+            MediaQuery.viewInsetsOf(context).bottom -
+                MediaQuery.paddingOf(context).bottom,
+          )
+        : 0.0;
+    if (gap != _keyboardGap) setState(() => _keyboardGap = gap);
   }
 
   void _handleOpened() {
@@ -567,7 +595,10 @@ class _AppDrawerSheetState extends State<AppDrawerSheet>
   Widget _buildList({required bool atBottom}) {
     final padding = atBottom
         // Clear of the fade next to the field.
-        ? const EdgeInsets.only(top: 8, bottom: FadeOverflow.defaultSize)
+        ? EdgeInsets.only(
+            top: 8,
+            bottom: FadeOverflow.defaultSize + _keyboardGap,
+          )
         : const EdgeInsets.only(top: 8, bottom: 32);
     Widget nextToField(Widget child) => atBottom
         ? Align(alignment: Alignment.bottomCenter, child: child)
