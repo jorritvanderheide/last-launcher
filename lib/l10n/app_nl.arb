@@ -29,6 +29,8 @@
   "alignRight": "Rechts",
   "accentColor": "Accentkleur",
   "accentColorSubtitle": "Tekst en achtergrond kleuren met de accentkleur van het systeem",
+  "tintBackground": "Achtergrond kleuren",
+  "tintBackgroundSubtitle": "Uit houdt hem zwart, of wit in de lichte modus",
   "terminalPrompt": "Terminalprompt",
   "terminalPromptSubtitle": "Zoeken tonen als opdrachtregel",
   "sectionEffects": "Effecten",

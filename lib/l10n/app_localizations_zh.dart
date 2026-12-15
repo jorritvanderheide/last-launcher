@@ -96,6 +96,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get accentColorSubtitle => '用系统强调色为文字和背景着色';
 
   @override
+  String get tintBackground => 'Tint background';
+
+  @override
+  String get tintBackgroundSubtitle =>
+      'Off keeps it black, or white in light mode';
+
+  @override
   String get terminalPrompt => '终端提示符';
 
   @override

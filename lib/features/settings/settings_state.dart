@@ -94,6 +94,10 @@ class SettingsState extends ChangeNotifier {
     LabelAlignment.left,
   );
   late final accentColor = _bool('accent_color', false);
+
+  /// Whether the accent also tints the backgrounds. Off keeps them black
+  /// (or white), as on an OLED screen.
+  late final tintBackground = _bool('tint_background', true);
   late final terminalPrompt = _bool('terminal_prompt', false);
   // Effects: only drawn in dark mode, where they were designed.
   late final glow = _bool('glow', false);
@@ -217,6 +221,12 @@ class SettingsState extends ChangeNotifier {
 
   bool get animationsActive => animationsAvailable && animations.value;
 
+  /// Only the accent tints the backgrounds.
+  bool get backgroundTintAvailable => accentColor.value;
+
+  bool get backgroundTintActive =>
+      backgroundTintAvailable && tintBackground.value;
+
   /// Search-only mode has no list to scroll, so the keyboard is always up.
   bool get autoKeyboardActive => searchOnly.value || autoKeyboard.value;
 
@@ -266,6 +276,7 @@ class SettingsState extends ChangeNotifier {
     font,
     textSize,
     accentColor,
+    tintBackground,
     terminalPrompt,
     glow,
     scanlines,

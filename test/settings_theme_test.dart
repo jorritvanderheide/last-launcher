@@ -10,8 +10,13 @@ const _accent = (
   onLight: Color(0xFF1B5E20),
   tint: Color(0xFF4CAF50),
 );
-const ThemeSpec _withAccent = (mono: false, glow: false, accent: _accent);
-const ThemeSpec _plain = (mono: false, glow: false, accent: null);
+const ThemeSpec _withAccent = (
+  mono: false,
+  glow: false,
+  accent: _accent,
+  tint: true,
+);
+const ThemeSpec _plain = (mono: false, glow: false, accent: null, tint: true);
 
 void main() {
   group('with an accent', () {
@@ -26,6 +31,17 @@ void main() {
       expect(launcher.colorScheme.onSurface, _accent.onDark);
       expect(launcher.textTheme.bodyLarge?.color, _accent.onDark);
       expect(launcher.colorScheme.surface, isNot(Colors.black));
+    });
+
+    test('without the tint, backgrounds stay black, text keeps the accent', () {
+      final untinted = buildLauncherTheme(Brightness.dark, (
+        mono: false,
+        glow: false,
+        accent: _accent,
+        tint: false,
+      ));
+      expect(untinted.colorScheme.surface, Colors.black);
+      expect(untinted.colorScheme.onSurface, _accent.onDark);
     });
 
     test('settings keep text and backgrounds plain', () {

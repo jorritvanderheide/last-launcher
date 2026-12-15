@@ -200,6 +200,19 @@ void main() {
   });
 
   group('SettingsState derived rules', () {
+    test('the background is only tinted with the accent on', () {
+      expect(state.tintBackground.value, isTrue);
+      expect(state.backgroundTintActive, isFalse);
+      state.accentColor.value = true;
+      expect(state.backgroundTintActive, isTrue);
+      state.tintBackground.value = false;
+      expect(state.backgroundTintActive, isFalse);
+      // The choice is kept for when it applies again.
+      state.accentColor.value = false;
+      state.accentColor.value = true;
+      expect(state.tintBackground.value, isFalse);
+    });
+
     test('search-only mode forces keyboard and auto-launch on', () {
       state.autoKeyboard.value = false;
       state.autoLaunch.value = false;

@@ -94,6 +94,15 @@ class AppearanceSettingsScreen extends StatelessWidget {
             title: l10n.accentColor,
             subtitle: l10n.accentColorSubtitle,
           ),
+        if (AppearanceScope.of(context).accentAvailable)
+          SettingSwitch(
+            setting: s.tintBackground,
+            title: l10n.tintBackground,
+            subtitle: l10n.tintBackgroundSubtitle,
+            enabled: s.backgroundTintAvailable,
+            effective: s.backgroundTintActive,
+            indent: true,
+          ),
         SettingSwitch(
           setting: s.terminalPrompt,
           title: l10n.terminalPrompt,

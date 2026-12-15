@@ -274,6 +274,18 @@ abstract class AppLocalizations {
   /// **'Tint text and background with your system accent'**
   String get accentColorSubtitle;
 
+  /// No description provided for @tintBackground.
+  ///
+  /// In en, this message translates to:
+  /// **'Tint background'**
+  String get tintBackground;
+
+  /// No description provided for @tintBackgroundSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Off keeps it black, or white in light mode'**
+  String get tintBackgroundSubtitle;
+
   /// No description provided for @terminalPrompt.
   ///
   /// In en, this message translates to:

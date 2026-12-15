@@ -3,7 +3,7 @@ import 'package:last_launcher/shared/data/app_channel.dart';
 
 /// The parts of the look that end up in [ThemeData]. A record, so equal
 /// looks compare equal and each theme is only ever built once.
-typedef ThemeSpec = ({bool mono, bool glow, AccentColors? accent});
+typedef ThemeSpec = ({bool mono, bool glow, AccentColors? accent, bool tint});
 
 final _themes = <(Brightness, ThemeSpec, bool), ThemeData>{};
 
@@ -37,8 +37,8 @@ ThemeData buildLauncherTheme(
   final glowColor = textColor;
 
   // With the accent on, the launcher's backgrounds take on a faint tint of
-  // it; settings pages stay plain.
-  Color tinted(Color background) => accent == null || settings
+  // it, unless Tint background is off; settings pages stay plain.
+  Color tinted(Color background) => accent == null || !spec.tint || settings
       ? background
       : Color.alphaBlend(accent.tint.withAlpha(isDark ? 20 : 26), background);
 

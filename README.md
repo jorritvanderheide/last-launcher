@@ -168,9 +168,10 @@ The left and right of home can each hold a module:
 
 System, light or dark, with a pure black dark mode for OLED screens. Choose
 the font and text size, and let **Accent color** tint it all in your
-system's colours. The **Extra** style turns on a retro terminal: a monospace
-font, scanlines, a glow and a blinking cursor, each of which you can also turn
-on by itself.
+system's colours. Turn off **Tint background** to keep the accent on the text
+only, with the background still pure black. The **Extra** style turns on a
+retro terminal: a monospace font, scanlines, a glow and a blinking cursor,
+each of which you can also turn on by itself.
 
 ### 5.5 Work profile
 
@@ -245,6 +246,7 @@ Press and hold an empty spot on the home screen to open the settings.
 | | **Style** | Standard, Extra (the retro terminal look), or Custom once you change one of the options below. |
 | | **Font**, **Text size** | How the app names look. |
 | | **Accent color** | Tint text and background with your system accent. |
+| | **Tint background** | With Accent color on, turn this off to keep the background black, for OLED screens. |
 | | **Terminal prompt** | Show search as a command line. |
 | | **Glow**, **Scanlines**, **Animations** | The retro effects, in dark mode only. |
 | | **Fullscreen** | Hide the status bar and navigation. |

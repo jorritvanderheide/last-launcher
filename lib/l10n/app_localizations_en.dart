@@ -97,6 +97,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Tint text and background with your system accent';
 
   @override
+  String get tintBackground => 'Tint background';
+
+  @override
+  String get tintBackgroundSubtitle =>
+      'Off keeps it black, or white in light mode';
+
+  @override
   String get terminalPrompt => 'Terminal prompt';
 
   @override

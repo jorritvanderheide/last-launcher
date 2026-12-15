@@ -6,6 +6,9 @@ shorter version of the same notes, from `fastlane/metadata/android/`.
 
 ## Unreleased
 
+- With **Accent color** on, you can now turn off **Tint background** to keep
+  the background black (or white), for OLED screens. The text keeps the
+  accent.
 - Last Launcher no longer stalls when you come back to home or close the app
   drawer, which you could notice on a phone with a lot of apps. With Quick
   launch hints on, the hints are only worked out again after your apps or

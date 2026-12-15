@@ -81,6 +81,7 @@ class _LastLauncherAppState extends State<LastLauncherApp>
           mono: settings.font.value == FontChoice.mono,
           glow: settings.glow.value,
           accent: settings.accentColor.value ? _accent : null,
+          tint: settings.backgroundTintActive,
         );
         final brightness = switch (settings.themeMode.value) {
           ThemeMode.light => Brightness.light,

@@ -31,6 +31,8 @@
   "alignRight": "Right",
   "accentColor": "Accent color",
   "accentColorSubtitle": "Tint text and background with your system accent",
+  "tintBackground": "Tint background",
+  "tintBackgroundSubtitle": "Off keeps it black, or white in light mode",
   "terminalPrompt": "Terminal prompt",
   "terminalPromptSubtitle": "Show search as a command line",
   "sectionEffects": "Effects",

@@ -97,6 +97,13 @@ class AppLocalizationsNl extends AppLocalizations {
       'Tekst en achtergrond kleuren met de accentkleur van het systeem';
 
   @override
+  String get tintBackground => 'Achtergrond kleuren';
+
+  @override
+  String get tintBackgroundSubtitle =>
+      'Uit houdt hem zwart, of wit in de lichte modus';
+
+  @override
   String get terminalPrompt => 'Terminalprompt';
 
   @override

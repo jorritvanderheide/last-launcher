@@ -42,6 +42,7 @@ One key each, declared in `SettingsState` with its type and default.
 | `font` | `standard`, `mono` | `standard` | Font |
 | `text_size` | number, 18 to 38 in steps of 2 | 28 | Text size |
 | `accent_color` | bool | false | Accent color |
+| `tint_background` | bool | true | Tint background; only applies with Accent color on |
 | `terminal_prompt` | bool | false | Terminal prompt |
 | `glow` | bool | false | Glow |
 | `scanlines` | `off`, `light`, `medium`, `strong` | `off` | Scanlines |
