@@ -1,0 +1,7 @@
+## Changes
+
+- New: with Search at the bottom, the list runs up from the field
+- New: pull down on the search field to close the app drawer
+- New: room above and below the apps at the top or bottom of home
+- Fix: No results lines up with the apps again
+- Fix: the keyboard no longer pops back up after scrolling
