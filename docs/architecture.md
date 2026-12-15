@@ -56,7 +56,7 @@ flowchart TD
 | `widgets/app_drawer_sheet.dart` | The drawer: its list, auto-launch and Enter |
 | **`lib/features/modules/`** | **The sides of home** |
 | `module_kind.dart`, `launcher_module.dart`, `none_module.dart` | What can sit on a side and what is stored about it (`ModuleKind`, plain Dart), and what each one shows (`LauncherModule`, from `moduleFor`) |
-| `tasks_module.dart`, `tasks/` | The task list: `task.dart`, `subtasks.dart` and `synced_tasks.dart` (its rules), `task_state.dart`, `screens/task_screen.dart` |
+| `tasks_module.dart`, `tasks/` | The task list: `task.dart`, `subtasks.dart` and `synced_tasks.dart` (its rules), `task_state.dart` (the rules applied), `task_store.dart` and `synced_task_store.dart` (where the list is kept: on the phone, or in a tasks app), `screens/task_screen.dart` |
 | `launch_app_module.dart`, `launch_app/` | Launch app, and its settings page |
 | **`lib/features/settings/`** | **Settings and backups** |
 | `settings_state.dart` | Every setting, its key, type and default; the rules between them; `_migrate` |
@@ -131,17 +131,18 @@ up from there. Its own data, such as the tasks, is its kind's `storageKeys`,
 so a backup can leave it out. The settings never import a module's widgets.
 
 **A synced task list is the phone's list, changed by the same rules.**
-`TaskState` reads the rows from `TaskProviders.kt` into the same flat list
-with `arrangeSynced`, and every change goes through the same rules as the
-phone's list. `syncedChanges` turns the list before and after into inserts,
-updates and deletes, which `TaskProviders.kt` makes in order. Tasks added
-here then get the provider's ids, and a change sent before that answer came
-is sent with them (`TaskChange.withIds`). The order isn't written, since
-CalDAV has none that apps share. It reads the list again when the provider
-says something changed, and when the launcher comes back to the front. A
-read that ran while a change was made is thrown away and done again, so it
-can't undo the change. A repeating task is never ticked off here: its own app
-knows when it comes next, so the launcher opens that app instead.
+`TaskState` applies the rules, and a `TaskStore` keeps the list: a
+`LocalTaskStore` on the phone, or a `SyncedTaskStore`, which reads the rows
+from `TaskProviders.kt` into the same flat list with `arrangeSynced`.
+`syncedChanges` turns the list before and after into inserts, updates and
+deletes, which `TaskProviders.kt` makes in order. Tasks added here then get
+the provider's ids, and a change sent before that answer came is sent with
+them (`TaskChange.withIds`). The order isn't written, since CalDAV has none
+that apps share. It reads the list again when the provider says something
+changed, and when the launcher comes back to the front. A read that ran
+while a change was made is thrown away and done again, so it can't undo the
+change. A repeating task is never ticked off here: its own app knows when it
+comes next, so the launcher opens that app instead.
 
 **A synced list only takes changes once it's read and fine** (`canChange`),
 so nothing you type is lost to a list that can't take it. When it can't (the
