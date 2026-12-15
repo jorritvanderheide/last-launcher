@@ -6,6 +6,9 @@ shorter version of the same notes, from `fastlane/metadata/android/`.
 
 ## Unreleased
 
+- The search field is at the top of the app drawer again to start with.
+  **Search at the bottom**, under App drawer, still puts it above the
+  keyboard. If you chose it yourself, it stays where you put it.
 - With **Search at the bottom**, the app list reads from the top again, A
   first, so a swipe down at the top closes the app drawer as it used to. While
   you type, the results still sit right above the search field.

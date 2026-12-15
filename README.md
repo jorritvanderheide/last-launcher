@@ -124,19 +124,17 @@ If you want to work on Last Launcher, or know how it keeps your data:
 
 ### 5.1 Search
 
-Swipe up for the app drawer. The keyboard is already open, with the search
-field right above it, so you just type. Search ignores accents and spaces,
-ranks apps that start with what you typed first, and opens an app once it's
-the only match.
+Swipe up for the app drawer. The keyboard is already open, so you just type.
+Search ignores accents and spaces, ranks apps that start with what you typed
+first, and opens an app once it's the only match.
 
 - **Quick launch hints** mark the fewest letters that open each app, so you
   learn the shortest way.
 - **Extra character** waits for one more letter before opening, if apps with
   similar names keep opening too early.
 - **Search only** shows no list at all: just the field, until you type.
-- **Search at the bottom** is on to start with: while you type, the results
-  sit right above the field, so the best match is near your thumb. Turn it
-  off to have the field at the top of the drawer instead.
+- **Search at the bottom** moves the field down, right above the keyboard,
+  with the results just above it while you type, near your thumb.
 - **Match original name** finds an app you renamed by its own name too.
 
 ### 5.2 The home screen
@@ -263,7 +261,7 @@ Press and hold an empty spot on the home screen to open the settings.
 | | **Vertical alignment** | Top, Middle or Bottom: where the apps sit on the home screen. |
 | | **Left module**, **Right module** | What a swipe to either side shows: none, Tasks or Launch app. |
 | App drawer | **Drawer mode** | List, or Search only. |
-| | **Search at the bottom** | Keep the search field at the bottom, above the keyboard. Off puts it at the top. |
+| | **Search at the bottom** | Puts the search field at the bottom, above the keyboard, instead of at the top. |
 | | **Hidden apps** | The apps you hid, to unhide or rename them. |
 | | **Hide pinned apps** | Leave pinned apps out of the drawer. |
 | | **Search prefixes** | See [section 6](#6-search-prefixes). |

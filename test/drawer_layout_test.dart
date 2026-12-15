@@ -39,7 +39,8 @@ final _keyboard = ValueNotifier<double>(0);
 /// Pumps the drawer, open, with [keyboard] high a keyboard over it.
 Future<void> _pump(
   WidgetTester tester, {
-  bool? atBottom,
+  // Most of these are about the field at the bottom; null stores nothing.
+  bool? atBottom = true,
   double keyboard = 0,
   double? sheetHeight,
   int extraApps = 0,
@@ -98,7 +99,9 @@ Future<void> _pump(
 Rect _field(WidgetTester tester) => tester.getRect(find.byType(TextField));
 
 void main() {
-  testWidgets('the search field is at the bottom by default', (tester) async {
+  testWidgets('with Search at the bottom on, the field is at the bottom', (
+    tester,
+  ) async {
     await _pump(tester);
     expect(_field(tester).bottom, greaterThan(_screen.height * 0.9));
     // The apps are above it.
@@ -187,10 +190,8 @@ void main() {
     expect(_atTop.value, isTrue);
   });
 
-  testWidgets('with Search at the bottom off, it is at the top', (
-    tester,
-  ) async {
-    await _pump(tester, atBottom: false, keyboard: 300);
+  testWidgets('the search field is at the top by default', (tester) async {
+    await _pump(tester, atBottom: null, keyboard: 300);
     expect(_field(tester).top, lessThan(100));
   });
 }
