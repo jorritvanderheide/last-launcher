@@ -79,6 +79,8 @@
   "drawerModeList": "Lijst",
   "searchOnlyMode": "Alleen zoeken",
   "prefixNoApp": "Geen app kan dit openen",
+  "searchAtBottom": "Zoeken onderaan",
+  "searchAtBottomSubtitle": "Het zoekveld bij je duim, boven het toetsenbord",
   "launchFailed": "Kan {app} niet openen",
   "prefixTypeWork": "Werk-apps",
   "prefixTypePersonal": "Persoonlijke apps",

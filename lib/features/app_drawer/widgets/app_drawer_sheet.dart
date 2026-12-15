@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:last_launcher/l10n/app_localizations.dart';
 import 'package:last_launcher/features/app_drawer/app_list_state.dart';
@@ -425,88 +427,153 @@ class _AppDrawerSheetState extends State<AppDrawerSheet>
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-
+    final field = AppSearchField(
+      controller: _textController,
+      focusNode: _focus.node,
+      onChanged: _onSearchChanged,
+      onSubmit: _onSubmit,
+    );
     return ClipRRect(
       borderRadius: BorderRadius.zero,
       child: Material(
-        color: colorScheme.surface,
-        child: CustomScrollView(
-          physics: const NeverScrollableScrollPhysics(),
-          slivers: [
-            const SliverToBoxAdapter(child: SizedBox(height: 8)),
-            SliverToBoxAdapter(
-              child: AppSearchField(
-                controller: _textController,
-                focusNode: _focus.node,
-                onChanged: _onSearchChanged,
-                onSubmit: _onSubmit,
-              ),
+        color: Theme.of(context).colorScheme.surface,
+        child: widget.settingsState.searchAtBottom.value
+            ? _bottomLayout(context, field)
+            : _topLayout(field),
+      ),
+    );
+  }
+
+  Widget _topLayout(Widget field) => CustomScrollView(
+    physics: const NeverScrollableScrollPhysics(),
+    slivers: [
+      const SliverToBoxAdapter(child: SizedBox(height: 8)),
+      SliverToBoxAdapter(child: field),
+      const SliverToBoxAdapter(child: SizedBox(height: 32)),
+      SliverFillRemaining(
+        child: _searchOnly
+            ? _buildSearchOnly(atBottom: false)
+            : _buildList(atBottom: false),
+      ),
+    ],
+  );
+
+  /// The field rides on the keyboard, or on the navigation bar while it's
+  /// down. A sheet being dragged open shows its bottom and is cut off at the
+  /// top, rather than squeezed.
+  Widget _bottomLayout(BuildContext context, Widget field) {
+    final below = max(
+      MediaQuery.viewInsetsOf(context).bottom,
+      MediaQuery.paddingOf(context).bottom,
+    );
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // Room for the field and a row or two, however short the sheet.
+        final height = max(constraints.maxHeight, below + _minBottomLayout);
+        return ClipRect(
+          child: OverflowBox(
+            alignment: Alignment.bottomCenter,
+            minHeight: height,
+            maxHeight: height,
+            child: Column(
+              children: [
+                Expanded(
+                  child: _searchOnly
+                      ? _buildSearchOnly(atBottom: true)
+                      : _buildList(atBottom: true),
+                ),
+                const SizedBox(height: 8),
+                field,
+                SizedBox(height: 8 + below),
+              ],
             ),
-            const SliverToBoxAdapter(child: SizedBox(height: 32)),
-            if (_searchOnly)
-              SliverFillRemaining(
-                child: Column(
-                  children: [
-                    // Search-only mode shows no list, but an action is only
-                    // run by tapping it, so its row still appears.
-                    ListenableBuilder(
-                      listenable: _shown,
-                      builder: (context, _) => switch (_results.action) {
-                        final action? => _buildActionRow(context, action),
-                        null => const SizedBox.shrink(),
-                      },
-                    ),
-                    Expanded(
-                      child: GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onVerticalDragEnd: (details) {
-                          if (details.velocity.pixelsPerSecond.dy > 100) {
-                            widget.onCloseDrawer();
-                          }
-                        },
-                      ),
-                    ),
-                  ],
-                ),
-              )
-            else
-              SliverFillRemaining(
-                child: NotificationListener<OverscrollNotification>(
-                  onNotification: (notification) {
-                    _focus.overscrolled(notification.overscroll);
-                    return false;
-                  },
-                  child: FadeOverflow(
-                    child: ListenableBuilder(
-                      listenable: _shown,
-                      builder: (context, _) {
-                        final results = _results;
-                        if (results.action case final action?) {
-                          return ListView(
-                            controller: _scrollController,
-                            physics: const AlwaysScrollableScrollPhysics(),
-                            padding: const EdgeInsets.only(top: 8, bottom: 32),
-                            children: [_buildActionRow(context, action)],
-                          );
-                        }
-                        if (results.isEmpty && results.isSearching) {
-                          return _buildEmptyState(context);
-                        }
-                        return ListView.builder(
-                          controller: _scrollController,
-                          physics: const AlwaysScrollableScrollPhysics(),
-                          padding: const EdgeInsets.only(top: 8, bottom: 32),
-                          itemCount: results.apps.length,
-                          itemBuilder: (context, index) =>
-                              _buildRow(context, results.apps[index], results),
-                        );
-                      },
-                    ),
+          ),
+        );
+      },
+    );
+  }
+
+  /// The least the bottom layout lays out, above the keyboard, so a sheet
+  /// that's barely open doesn't squeeze it.
+  static const _minBottomLayout = 200.0;
+
+  /// Search-only mode shows no list, but an action is only run by tapping
+  /// it, so its row still appears, next to the field.
+  Widget _buildSearchOnly({required bool atBottom}) {
+    final action = ListenableBuilder(
+      listenable: _shown,
+      builder: (context, _) => switch (_results.action) {
+        final action? => _buildActionRow(context, action),
+        null => const SizedBox.shrink(),
+      },
+    );
+    final swipeArea = Expanded(
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onVerticalDragEnd: (details) {
+          if (details.velocity.pixelsPerSecond.dy > 100) {
+            widget.onCloseDrawer();
+          }
+        },
+      ),
+    );
+    return Column(
+      children: atBottom ? [swipeArea, action] : [action, swipeArea],
+    );
+  }
+
+  /// The results. With the field at the bottom, a list short enough to fit
+  /// sits right above it, so the best match is near the thumb; a longer one
+  /// fills the space from the top, as it does with the field at the top.
+  Widget _buildList({required bool atBottom}) {
+    Widget nextToField(Widget child) => atBottom
+        ? Align(alignment: Alignment.bottomCenter, child: child)
+        : child;
+    const padding = EdgeInsets.only(top: 8, bottom: 32);
+    return NotificationListener<OverscrollNotification>(
+      onNotification: (notification) {
+        _focus.overscrolled(notification.overscroll);
+        return false;
+      },
+      child: FadeOverflow(
+        child: LayoutBuilder(
+          builder: (context, constraints) => ListenableBuilder(
+            listenable: _shown,
+            builder: (context, _) {
+              final results = _results;
+              if (results.action case final action?) {
+                return nextToField(
+                  ListView(
+                    controller: _scrollController,
+                    shrinkWrap: atBottom,
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: atBottom ? EdgeInsets.zero : padding,
+                    children: [_buildActionRow(context, action)],
                   ),
-                ),
-              ),
-          ],
+                );
+              }
+              if (results.isEmpty && results.isSearching) {
+                return nextToField(_buildEmptyState(context));
+              }
+              final rowHeight = AppLabel.itemHeightFor(
+                AppLabel.fontSizeOf(context),
+              );
+              final fits =
+                  results.apps.length * rowHeight + padding.vertical <=
+                  constraints.maxHeight;
+              final list = ListView.builder(
+                controller: _scrollController,
+                // Only ever for a list that fits, so it lays out few rows.
+                shrinkWrap: atBottom && fits,
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: atBottom && fits ? EdgeInsets.zero : padding,
+                itemCount: results.apps.length,
+                itemBuilder: (context, index) =>
+                    _buildRow(context, results.apps[index], results),
+              );
+              return atBottom && fits ? nextToField(list) : list;
+            },
+          ),
         ),
       ),
     );

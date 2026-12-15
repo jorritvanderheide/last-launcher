@@ -67,6 +67,11 @@ class DrawerSettingsScreen extends StatelessWidget {
               searchOnly ? l10n.searchOnlyMode : l10n.drawerModeList,
           onChanged: (searchOnly) => s.searchOnly.value = searchOnly,
         ),
+        SettingSwitch(
+          setting: s.searchAtBottom,
+          title: l10n.searchAtBottom,
+          subtitle: l10n.searchAtBottomSubtitle,
+        ),
         ListTile(
           leading: const Icon(Icons.visibility_off_outlined),
           title: Text(l10n.hiddenApps),

@@ -247,6 +247,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get prefixNoApp => 'No app can open this';
 
   @override
+  String get searchAtBottom => 'Search at the bottom';
+
+  @override
+  String get searchAtBottomSubtitle =>
+      'Keep the search field near your thumb, above the keyboard';
+
+  @override
   String launchFailed(String app) {
     return 'Couldn\'t open $app';
   }

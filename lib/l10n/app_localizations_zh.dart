@@ -241,6 +241,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get prefixNoApp => '没有应用可以打开它';
 
   @override
+  String get searchAtBottom => 'Search at the bottom';
+
+  @override
+  String get searchAtBottomSubtitle =>
+      'Keep the search field near your thumb, above the keyboard';
+
+  @override
   String launchFailed(String app) {
     return 'Couldn\'t open $app';
   }

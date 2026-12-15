@@ -248,6 +248,13 @@ class AppLocalizationsNl extends AppLocalizations {
   String get prefixNoApp => 'Geen app kan dit openen';
 
   @override
+  String get searchAtBottom => 'Zoeken onderaan';
+
+  @override
+  String get searchAtBottomSubtitle =>
+      'Het zoekveld bij je duim, boven het toetsenbord';
+
+  @override
   String launchFailed(String app) {
     return 'Kan $app niet openen';
   }

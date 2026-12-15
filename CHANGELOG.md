@@ -6,6 +6,9 @@ shorter version of the same notes, from `fastlane/metadata/android/`.
 
 ## Unreleased
 
+- The search field in the app drawer is now at the bottom, right above the
+  keyboard, where your thumb is. Turn off **Search at the bottom**, under App
+  drawer, to have it at the top again.
 - **Vertical alignment**, under Home, puts the apps on the home screen at the
   top, in the middle or at the bottom, closer to your thumb on a big phone.
 - With **Accent color** on, you can now turn off **Tint background** to keep

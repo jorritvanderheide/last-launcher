@@ -87,6 +87,8 @@
   "drawerModeList": "List",
   "searchOnlyMode": "Search only",
   "prefixNoApp": "No app can open this",
+  "searchAtBottom": "Search at the bottom",
+  "searchAtBottomSubtitle": "Keep the search field near your thumb, above the keyboard",
   "launchFailed": "Couldn't open {app}",
   "@launchFailed": {
     "placeholders": {

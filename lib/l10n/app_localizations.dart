@@ -556,6 +556,18 @@ abstract class AppLocalizations {
   /// **'No app can open this'**
   String get prefixNoApp;
 
+  /// No description provided for @searchAtBottom.
+  ///
+  /// In en, this message translates to:
+  /// **'Search at the bottom'**
+  String get searchAtBottom;
+
+  /// No description provided for @searchAtBottomSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the search field near your thumb, above the keyboard'**
+  String get searchAtBottomSubtitle;
+
   /// No description provided for @launchFailed.
   ///
   /// In en, this message translates to:

@@ -55,6 +55,7 @@ One key each, declared in `SettingsState` with its type and default.
 | `vertical_alignment` | `top`, `middle`, `bottom` | `middle` | Vertical alignment; home only |
 | `left_panel`, `right_panel` | `none`, `tasks`, `launch_app` | `none` | Left module, Right module |
 | `search_only` | bool | false | Drawer mode: Search only when true, List when false |
+| `search_at_bottom` | bool | true | Search at the bottom |
 | `hide_pinned_from_drawer` | bool | true | Hide pinned apps |
 | `include_hidden_in_search` | bool | false | Include hidden in search |
 | `match_original_name` | bool | true | Match original name |

@@ -133,6 +133,10 @@ class SettingsState extends ChangeNotifier {
   late final includeHiddenInSearch = _bool('include_hidden_in_search', false);
   late final matchOriginalName = _bool('match_original_name', true);
   late final searchOnly = _bool('search_only', false);
+
+  /// The drawer's search field at the bottom, above the keyboard, rather
+  /// than at the top.
+  late final searchAtBottom = _bool('search_at_bottom', true);
   late final autoKeyboard = _bool('auto_keyboard', true);
   late final autoLaunch = _bool('auto_launch', true);
   late final extraChar = _bool('extra_char', false);
