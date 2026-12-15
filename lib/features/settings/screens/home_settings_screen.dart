@@ -13,6 +13,15 @@ String _alignmentLabel(BuildContext context, LabelAlignment alignment) {
   };
 }
 
+String _verticalLabel(BuildContext context, VerticalPosition position) {
+  final l10n = AppLocalizations.of(context)!;
+  return switch (position) {
+    VerticalPosition.top => l10n.alignTop,
+    VerticalPosition.middle => l10n.alignMiddle,
+    VerticalPosition.bottom => l10n.alignBottom,
+  };
+}
+
 class HomeSettingsScreen extends StatelessWidget {
   const HomeSettingsScreen({required this.settingsState, super.key});
 
@@ -43,6 +52,13 @@ class HomeSettingsScreen extends StatelessWidget {
           options: LabelAlignment.values,
           label: _alignmentLabel,
           onChanged: (alignment) => s.labelAlignment.value = alignment,
+        ),
+        ChoiceTile<VerticalPosition>(
+          title: l10n.verticalAlignmentTitle,
+          value: s.verticalAlignment.value,
+          options: VerticalPosition.values,
+          label: _verticalLabel,
+          onChanged: (position) => s.verticalAlignment.value = position,
         ),
         _PanelTile(
           title: l10n.leftOfHome,

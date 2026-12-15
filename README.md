@@ -139,9 +139,10 @@ first, and opens an app once it's the only match.
 
 Up to 10 pinned apps, as large or small as you like, under the names you give
 them. Press and hold one to rename or unpin it, or hold it and drag it to a new
-place. **Alignment** puts them on the left, in the middle or on the right, and
-**Lock layout** keeps everything where it is. Pull down for quick
-settings, and double tap to lock your phone.
+place. **Alignment** puts them on the left, in the middle or on the right,
+**Vertical alignment** at the top, in the middle or at the bottom, and **Lock
+layout** keeps everything where it is. Pull down for quick settings, and
+double tap to lock your phone.
 
 ### 5.3 Modules
 
@@ -254,6 +255,7 @@ Press and hold an empty spot on the home screen to open the settings.
 | Home | **Lock layout** | Turn off pinning and long press on the home screen. |
 | | **Double tap to sleep** | Lock the screen with a double tap. Needs the accessibility service. |
 | | **Alignment** | Left, Center or Right: where the apps on the home screen line up. Everything else stays on the left. |
+| | **Vertical alignment** | Top, Middle or Bottom: where the apps sit on the home screen. |
 | | **Left module**, **Right module** | What a swipe to either side shows: none, Tasks or Launch app. |
 | App drawer | **Drawer mode** | List, or Search only. |
 | | **Hidden apps** | The apps you hid, to unhide or rename them. |

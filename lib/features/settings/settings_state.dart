@@ -10,6 +10,9 @@ enum FontChoice { standard, mono }
 
 enum LabelAlignment { left, center, right }
 
+/// Where the apps sit on home, top to bottom.
+enum VerticalPosition { top, middle, bottom }
+
 enum ScanlineLevel { off, light, medium, strong }
 
 /// A named bundle of look options. Derived from the options themselves:
@@ -92,6 +95,13 @@ class SettingsState extends ChangeNotifier {
     'label_alignment',
     LabelAlignment.values,
     LabelAlignment.left,
+  );
+
+  /// On home only, like [labelAlignment].
+  late final verticalAlignment = _enum(
+    'vertical_alignment',
+    VerticalPosition.values,
+    VerticalPosition.middle,
   );
   late final accentColor = _bool('accent_color', false);
 

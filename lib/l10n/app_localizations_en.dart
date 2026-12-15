@@ -90,6 +90,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get alignRight => 'Right';
 
   @override
+  String get verticalAlignmentTitle => 'Vertical alignment';
+
+  @override
+  String get alignTop => 'Top';
+
+  @override
+  String get alignMiddle => 'Middle';
+
+  @override
+  String get alignBottom => 'Bottom';
+
+  @override
   String get accentColor => 'Accent color';
 
   @override

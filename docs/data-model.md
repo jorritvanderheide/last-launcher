@@ -52,6 +52,7 @@ One key each, declared in `SettingsState` with its type and default.
 | `locked` | bool | false | Lock layout |
 | `double_tap_to_sleep` | bool | true | Double tap to sleep |
 | `label_alignment` | `left`, `center`, `right` | `left` | Alignment |
+| `vertical_alignment` | `top`, `middle`, `bottom` | `middle` | Vertical alignment; home only |
 | `left_panel`, `right_panel` | `none`, `tasks`, `launch_app` | `none` | Left module, Right module |
 | `search_only` | bool | false | Drawer mode: Search only when true, List when false |
 | `hide_pinned_from_drawer` | bool | true | Hide pinned apps |

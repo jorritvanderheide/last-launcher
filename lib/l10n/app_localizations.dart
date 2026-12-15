@@ -262,6 +262,30 @@ abstract class AppLocalizations {
   /// **'Right'**
   String get alignRight;
 
+  /// No description provided for @verticalAlignmentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Vertical alignment'**
+  String get verticalAlignmentTitle;
+
+  /// No description provided for @alignTop.
+  ///
+  /// In en, this message translates to:
+  /// **'Top'**
+  String get alignTop;
+
+  /// No description provided for @alignMiddle.
+  ///
+  /// In en, this message translates to:
+  /// **'Middle'**
+  String get alignMiddle;
+
+  /// No description provided for @alignBottom.
+  ///
+  /// In en, this message translates to:
+  /// **'Bottom'**
+  String get alignBottom;
+
   /// No description provided for @accentColor.
   ///
   /// In en, this message translates to:

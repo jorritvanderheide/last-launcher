@@ -90,6 +90,18 @@ class AppLocalizationsNl extends AppLocalizations {
   String get alignRight => 'Rechts';
 
   @override
+  String get verticalAlignmentTitle => 'Verticale uitlijning';
+
+  @override
+  String get alignTop => 'Boven';
+
+  @override
+  String get alignMiddle => 'Midden';
+
+  @override
+  String get alignBottom => 'Onder';
+
+  @override
   String get accentColor => 'Accentkleur';
 
   @override

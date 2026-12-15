@@ -90,6 +90,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get alignRight => '右对齐';
 
   @override
+  String get verticalAlignmentTitle => 'Vertical alignment';
+
+  @override
+  String get alignTop => 'Top';
+
+  @override
+  String get alignMiddle => 'Middle';
+
+  @override
+  String get alignBottom => 'Bottom';
+
+  @override
   String get accentColor => '强调色';
 
   @override

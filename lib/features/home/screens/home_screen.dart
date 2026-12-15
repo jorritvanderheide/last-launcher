@@ -119,6 +119,33 @@ class HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  /// Home's apps where Alignment and Vertical alignment put them. At the
+  /// top or bottom they keep clear of the system bars.
+  Widget _positioned(
+    BuildContext context,
+    VerticalPosition vertical,
+    Widget child,
+  ) {
+    final bars = MediaQuery.paddingOf(context);
+    return Padding(
+      padding: EdgeInsets.only(
+        top: vertical == VerticalPosition.top ? bars.top : 0,
+        bottom: vertical == VerticalPosition.bottom ? bars.bottom : 0,
+      ),
+      child: Align(
+        alignment: Alignment(
+          AppearanceScope.of(context).labelAlignX,
+          switch (vertical) {
+            VerticalPosition.top => -1,
+            VerticalPosition.middle => 0,
+            VerticalPosition.bottom => 1,
+          },
+        ),
+        child: child,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -131,8 +158,10 @@ class HomeScreenState extends State<HomeScreen> {
             constraints.maxHeight,
             itemHeight: AppLabel.itemHeightFor(AppLabel.fontSizeOf(context)),
           );
-          return Align(
-            alignment: Alignment(AppearanceScope.of(context).labelAlignX, 0),
+          return ValueListenableBuilder(
+            valueListenable: widget.settingsState.verticalAlignment,
+            builder: (context, vertical, child) =>
+                _positioned(context, vertical, child!),
             child: ListenableBuilder(
               listenable: _mergedState,
               builder: (context, _) {

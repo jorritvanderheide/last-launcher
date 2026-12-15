@@ -6,6 +6,8 @@ shorter version of the same notes, from `fastlane/metadata/android/`.
 
 ## Unreleased
 
+- **Vertical alignment**, under Home, puts the apps on the home screen at the
+  top, in the middle or at the bottom, closer to your thumb on a big phone.
 - With **Accent color** on, you can now turn off **Tint background** to keep
   the background black (or white), for OLED screens. The text keeps the
   accent.
