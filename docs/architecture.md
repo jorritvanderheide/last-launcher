@@ -55,7 +55,7 @@ flowchart TD
 | `app_list_state.dart` | The installed apps, custom labels, hidden apps and the current query |
 | `widgets/app_drawer_sheet.dart` | The drawer: its list, auto-launch and Enter |
 | **`lib/features/modules/`** | **The sides of home** |
-| `launcher_module.dart`, `none_module.dart` | What a module is, and the list of them |
+| `module_kind.dart`, `launcher_module.dart`, `none_module.dart` | What can sit on a side and what is stored about it (`ModuleKind`, plain Dart), and what each one shows (`LauncherModule`, from `moduleFor`) |
 | `tasks_module.dart`, `tasks/` | The task list: `task.dart`, `subtasks.dart` and `synced_tasks.dart` (its rules), `task_state.dart`, `screens/task_screen.dart` |
 | `launch_app_module.dart`, `launch_app/` | Launch app, and its settings page |
 | **`lib/features/settings/`** | **Settings and backups** |
@@ -124,10 +124,11 @@ as unset, and gets its default or is skipped.
 **After a restore, every state reads everything again** with `reload()`
 (`Launcher.restored`), so nobody has to restart the launcher.
 
-**A module brings its own data.** A module implements `LauncherModule` and is
-added to `launcherModules`; the settings, the hints on home and backups pick
-it up from there. Its own data, such as the tasks, is its `storageKeys`, so a
-backup can leave it out.
+**A module brings its own data.** A module is a `ModuleKind`, which is what
+the settings store and backups read, and a `LauncherModule` for what it
+shows, from `moduleFor`; the settings, the hints on home and backups pick it
+up from there. Its own data, such as the tasks, is its kind's `storageKeys`,
+so a backup can leave it out. The settings never import a module's widgets.
 
 **A synced task list is the phone's list, changed by the same rules.**
 `TaskState` reads the rows from `TaskProviders.kt` into the same flat list

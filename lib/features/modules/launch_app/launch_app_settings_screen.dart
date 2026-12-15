@@ -36,7 +36,7 @@ class _SideTile extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final left = side == ModuleSide.left;
     final onThisSide =
-        deps.settingsState.panel(side).value.id == LaunchAppModule.moduleId;
+        deps.settingsState.panel(side).value == ModuleKind.launchApp;
     final app = LaunchAppModule.appFor(side, deps);
     final setting = deps.settingsState.launchApp(side);
 

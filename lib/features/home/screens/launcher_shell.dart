@@ -5,7 +5,6 @@ import 'package:last_launcher/features/app_drawer/prefixes.dart';
 import 'package:last_launcher/features/app_drawer/widgets/app_drawer_sheet.dart';
 import 'package:last_launcher/features/home/home_state.dart';
 import 'package:last_launcher/features/modules/launcher_module.dart';
-import 'package:last_launcher/features/modules/none_module.dart';
 import 'package:last_launcher/features/home/screens/home_screen.dart';
 import 'package:last_launcher/features/home/shell_gestures.dart';
 import 'package:last_launcher/features/settings/screens/settings_screen.dart';
@@ -55,6 +54,18 @@ class LauncherShell extends StatefulWidget {
 class _LauncherShellState extends State<LauncherShell>
     with TickerProviderStateMixin, WidgetsBindingObserver {
   final _homeKey = GlobalKey<HomeScreenState>();
+
+  // One per side, for whatever panel is there, so its module can reach it.
+  final _leftPanelKey = GlobalKey();
+  final _rightPanelKey = GlobalKey();
+
+  GlobalKey _panelKey(ModuleSide side) =>
+      side == ModuleSide.left ? _leftPanelKey : _rightPanelKey;
+
+  /// Closes an open action bar in the panel on [side]; true if there was one.
+  bool _dismissPanel(ModuleSide side) => moduleFor(
+    widget.settingsState.panel(side).value,
+  ).dismissActions(_panelKey(side));
 
   // Sheet (vertical drawer).
   double _sheetFraction = 0;
@@ -159,8 +170,8 @@ class _LauncherShellState extends State<LauncherShell>
   /// Closes any open row action bar on the home grid and both side panels.
   void _dismissPanelActions() {
     _homeKey.currentState?.dismissActions();
-    widget.settingsState.leftPanel.value.dismissActions();
-    widget.settingsState.rightPanel.value.dismissActions();
+    _dismissPanel(ModuleSide.left);
+    _dismissPanel(ModuleSide.right);
   }
 
   void _resetToHome() {
@@ -314,8 +325,8 @@ class _LauncherShellState extends State<LauncherShell>
 
     final dy = start.dy - event.position.dy; // positive = upward
     final dx = start.dx - event.position.dx; // positive = left
-    final hasLeft = widget.settingsState.leftPanel.value is! NoneModule;
-    final hasRight = widget.settingsState.rightPanel.value is! NoneModule;
+    final hasLeft = widget.settingsState.leftPanel.value != ModuleKind.none;
+    final hasRight = widget.settingsState.rightPanel.value != ModuleKind.none;
 
     if (_dragMode == _DragMode.none) {
       switch (classifyDrag(
@@ -381,8 +392,8 @@ class _LauncherShellState extends State<LauncherShell>
     if (mode == _DragMode.page) {
       final vx = velocity.dx;
       final delta = _pageFraction - _dragStartFraction;
-      final hasLeft = widget.settingsState.leftPanel.value is! NoneModule;
-      final hasRight = widget.settingsState.rightPanel.value is! NoneModule;
+      final hasLeft = widget.settingsState.leftPanel.value != ModuleKind.none;
+      final hasRight = widget.settingsState.rightPanel.value != ModuleKind.none;
       var target = pageSnapTarget(
         start: _dragStartFraction,
         delta: delta,
@@ -394,9 +405,7 @@ class _LauncherShellState extends State<LauncherShell>
       // sends us straight back home.
       if (target != 0 && target != _dragStartFraction) {
         final side = target < 0 ? ModuleSide.left : ModuleSide.right;
-        final module = side == ModuleSide.left
-            ? widget.settingsState.leftPanel.value
-            : widget.settingsState.rightPanel.value;
+        final module = moduleFor(widget.settingsState.panel(side).value);
         final stay = module.arrive(
           side,
           _moduleDeps,
@@ -499,16 +508,13 @@ class _LauncherShellState extends State<LauncherShell>
     taskState: widget.taskState,
   );
 
-  Widget _buildPanel(
-    LauncherModule panel, {
-    required bool isVisible,
-    required ModuleSide side,
-  }) {
-    return panel.build(
+  Widget _buildPanel(ModuleSide side, {required bool isVisible}) {
+    return moduleFor(widget.settingsState.panel(side).value).build(
       context,
       LauncherModuleProps(
         deps: _moduleDeps,
         side: side,
+        panelKey: _panelKey(side),
         isVisible: isVisible,
         scrollLocked: _dragMode == _DragMode.page,
         onReorderStart: () => _isReorderingTasks = true,
@@ -536,8 +542,8 @@ class _LauncherShellState extends State<LauncherShell>
           widget.appChannel.setFullscreen(true);
         }
         if (_homeKey.currentState?.dismissActions() ?? false) return;
-        if (widget.settingsState.leftPanel.value.dismissActions()) return;
-        if (widget.settingsState.rightPanel.value.dismissActions()) return;
+        if (_dismissPanel(ModuleSide.left)) return;
+        if (_dismissPanel(ModuleSide.right)) return;
         if (_drawerOpen) {
           _closeDrawer();
         } else if (!_onHomePage) {
@@ -565,9 +571,8 @@ class _LauncherShellState extends State<LauncherShell>
                       width: screenWidth,
                       height: screenHeight,
                       child: _buildPanel(
-                        widget.settingsState.leftPanel.value,
+                        ModuleSide.left,
                         isVisible: _pageFraction < -0.5,
-                        side: ModuleSide.left,
                       ),
                     ),
                     SizedBox(
@@ -606,9 +611,8 @@ class _LauncherShellState extends State<LauncherShell>
                       width: screenWidth,
                       height: screenHeight,
                       child: _buildPanel(
-                        widget.settingsState.rightPanel.value,
+                        ModuleSide.right,
                         isVisible: _pageFraction > 0.5,
-                        side: ModuleSide.right,
                       ),
                     ),
                   ],

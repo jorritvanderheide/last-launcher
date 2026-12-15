@@ -1,11 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' show ThemeMode;
 import 'package:last_launcher/features/app_drawer/prefixes.dart';
-import 'package:last_launcher/features/modules/launcher_module.dart';
-import 'package:last_launcher/features/modules/none_module.dart';
-import 'package:last_launcher/features/modules/tasks_module.dart';
+import 'package:last_launcher/features/modules/module_kind.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 enum FontChoice { standard, mono }
@@ -277,29 +275,27 @@ class SettingsState extends ChangeNotifier {
 
   // --- Panels ------------------------------------------------------------
 
-  ValueListenable<LauncherModule> get leftPanel => _leftPanel;
-  ValueListenable<LauncherModule> get rightPanel => _rightPanel;
+  ValueListenable<ModuleKind> get leftPanel => _leftPanel;
+  ValueListenable<ModuleKind> get rightPanel => _rightPanel;
 
-  ValueListenable<LauncherModule> panel(ModuleSide side) =>
+  ValueListenable<ModuleKind> panel(ModuleSide side) =>
       side == ModuleSide.left ? leftPanel : rightPanel;
 
-  void setLeftPanel(LauncherModule panel) =>
+  void setLeftPanel(ModuleKind panel) =>
       _setPanel(_leftPanel, _rightPanel, panel);
 
-  void setRightPanel(LauncherModule panel) =>
+  void setRightPanel(ModuleKind panel) =>
       _setPanel(_rightPanel, _leftPanel, panel);
 
   /// Most modules can only sit on one side, so taking one for one side
   /// clears the other.
   void _setPanel(
-    Setting<LauncherModule> side,
-    Setting<LauncherModule> other,
-    LauncherModule panel,
+    Setting<ModuleKind> side,
+    Setting<ModuleKind> other,
+    ModuleKind panel,
   ) {
-    if (panel is! NoneModule &&
-        !panel.allowsBothSides &&
-        other.value.id == panel.id) {
-      other.value = const NoneModule();
+    if (panel != ModuleKind.none && !panel.bothSides && other.value == panel) {
+      other.value = ModuleKind.none;
     }
     side.value = panel;
   }
@@ -344,7 +340,7 @@ class SettingsState extends ChangeNotifier {
         _stored<String>('left_panel') == null &&
         _stored<String>('right_panel') == null;
     if (panelsNeverChosen && (_stored<bool>('tasks_enabled') ?? false)) {
-      unawaited(_prefs.setString('left_panel', TasksModule().id));
+      unawaited(_prefs.setString('left_panel', ModuleKind.tasks.id));
     }
   }
 
@@ -405,10 +401,10 @@ class SettingsState extends ChangeNotifier {
     ),
   );
 
-  Setting<LauncherModule> _module(String key) => _track(
+  Setting<ModuleKind> _module(String key) => _track(
     Setting(
       key,
-      () => moduleById(_stored<String>(key)),
+      () => ModuleKind.byId(_stored<String>(key)),
       (m) => _prefs.setString(key, m.id),
     ),
   );

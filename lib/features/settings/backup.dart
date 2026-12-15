@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:last_launcher/features/modules/launcher_module.dart';
+import 'package:last_launcher/features/modules/module_kind.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// A backup names a newer format version than this build can read.
@@ -37,23 +37,19 @@ class Backup {
 
   /// The modules that keep data of their own, whether or not they're on a
   /// side of home right now.
-  static List<LauncherModule> modulesWithData(
-    SharedPreferences prefs,
-    Iterable<LauncherModule> modules,
-  ) => [
-    for (final module in modules)
+  static List<ModuleKind> modulesWithData(SharedPreferences prefs) => [
+    for (final module in ModuleKind.values)
       if (module.storageKeys.any(prefs.containsKey)) module,
   ];
 
   factory Backup.capture(
     SharedPreferences prefs, {
-    required Iterable<LauncherModule> modules,
     required Set<String> includeModules,
   }) {
     final entries = <String, Object>{};
     for (final key in prefs.getKeys()) {
       if (_neverBackedUp.contains(key)) continue;
-      final owner = _ownerOf(key, modules);
+      final owner = _ownerOf(key);
       if (owner != null && !includeModules.contains(owner)) continue;
       final value = prefs.get(key);
       if (value == null) continue;
@@ -108,13 +104,12 @@ class Backup {
   /// backup and in [restoreModules].
   Future<void> restore(
     SharedPreferences prefs, {
-    required Iterable<LauncherModule> modules,
     required Set<String> restoreModules,
   }) async {
-    final replacing = restoreModules.intersection(this.modules);
+    final replacing = restoreModules.intersection(modules);
     bool replaces(String key) {
       if (_neverBackedUp.contains(key)) return false;
-      final owner = _ownerOf(key, modules);
+      final owner = _ownerOf(key);
       return owner == null || replacing.contains(owner);
     }
 
@@ -138,8 +133,8 @@ class Backup {
     }
   }
 
-  static String? _ownerOf(String key, Iterable<LauncherModule> modules) {
-    for (final module in modules) {
+  static String? _ownerOf(String key) {
+    for (final module in ModuleKind.values) {
       if (module.storageKeys.contains(key)) return module.id;
     }
     return null;

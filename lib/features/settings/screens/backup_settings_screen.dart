@@ -48,7 +48,7 @@ class BackupSettingsScreen extends StatelessWidget {
 
     // Module data is in unless the user leaves it out.
     var include = <String>{};
-    final withData = Backup.modulesWithData(prefs, launcherModules);
+    final withData = Backup.modulesWithData(prefs);
     if (withData.isNotEmpty) {
       if (!context.mounted) return;
       final chosen = await showDialog<Set<String>>(
@@ -63,11 +63,7 @@ class BackupSettingsScreen extends StatelessWidget {
       include = chosen;
     }
 
-    final backup = Backup.capture(
-      prefs,
-      modules: launcherModules,
-      includeModules: include,
-    );
+    final backup = Backup.capture(prefs, includeModules: include);
     try {
       final saved = await appChannel.saveBackup(_fileName(), backup.encode());
       if (saved && context.mounted) _say(context, l10n.backupSaved);
@@ -104,7 +100,7 @@ class BackupSettingsScreen extends StatelessWidget {
         title: l10n.backupRestore,
         message: l10n.backupRestoreConfirm,
         modules: [
-          for (final module in launcherModules)
+          for (final module in ModuleKind.values)
             if (backup.modules.contains(module.id)) module,
         ],
         confirmLabel: l10n.backupRestoreAction,
@@ -114,7 +110,6 @@ class BackupSettingsScreen extends StatelessWidget {
 
     await backup.restore(
       await SharedPreferences.getInstance(),
-      modules: launcherModules,
       restoreModules: chosen,
     );
     onRestored();
@@ -146,7 +141,7 @@ class _BackupDialog extends StatefulWidget {
 
   final String title;
   final String? message;
-  final List<LauncherModule> modules;
+  final List<ModuleKind> modules;
   final String confirmLabel;
 
   @override
@@ -184,7 +179,7 @@ class _BackupDialogState extends State<_BackupDialog> {
             for (final module in widget.modules)
               CheckboxListTile(
                 contentPadding: const EdgeInsets.symmetric(horizontal: 24),
-                title: Text(module.displayName(context)),
+                title: Text(moduleFor(module).displayName(context)),
                 value: _included.contains(module.id),
                 onChanged: (on) => setState(
                   () => on == true

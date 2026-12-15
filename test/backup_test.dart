@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:last_launcher/features/home/home_state.dart';
-import 'package:last_launcher/features/modules/launcher_module.dart';
+import 'package:last_launcher/features/modules/module_kind.dart';
 import 'package:last_launcher/features/modules/tasks/task_state.dart';
 import 'package:last_launcher/features/settings/backup.dart';
 import 'package:last_launcher/features/settings/settings_state.dart';
@@ -15,13 +15,13 @@ Future<SharedPreferences> _prefs(Map<String, Object> values) async {
 }
 
 Backup _capture(SharedPreferences prefs, {Set<String> include = const {}}) =>
-    Backup.capture(prefs, modules: launcherModules, includeModules: include);
+    Backup.capture(prefs, includeModules: include);
 
 Future<void> _restore(
   SharedPreferences prefs,
   Backup backup, {
   Set<String> modules = const {'tasks'},
-}) => backup.restore(prefs, modules: launcherModules, restoreModules: modules);
+}) => backup.restore(prefs, restoreModules: modules);
 
 void main() {
   group('capture', () {
@@ -63,13 +63,19 @@ void main() {
       expect(withTasks.modules, {'tasks'});
     });
 
+    test('everything the task list stores is the tasks module data', () async {
+      final prefs = await _prefs({});
+      final tasks = TaskState(prefs);
+      await tasks.addTask('Write');
+      await tasks.clearCompletedIfNewDay();
+      expect(prefs.getKeys(), ModuleKind.tasks.storageKeys.toSet());
+    });
+
     test('finds modules that keep data', () async {
       final empty = await _prefs({'locked': true});
-      expect(Backup.modulesWithData(empty, launcherModules), isEmpty);
+      expect(Backup.modulesWithData(empty), isEmpty);
       final prefs = await _prefs({'tasks': '[]'});
-      expect(Backup.modulesWithData(prefs, launcherModules).map((m) => m.id), [
-        'tasks',
-      ]);
+      expect(Backup.modulesWithData(prefs).map((m) => m.id), ['tasks']);
     });
   });
 

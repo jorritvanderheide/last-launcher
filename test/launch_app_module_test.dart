@@ -81,20 +81,20 @@ void main() {
   test('sits on both sides, and stays there after a restart', () async {
     final deps = await _deps();
     final settings = deps.settingsState;
-    settings.setLeftPanel(_module);
-    settings.setRightPanel(_module);
-    expect(settings.leftPanel.value, isA<LaunchAppModule>());
-    expect(settings.rightPanel.value, isA<LaunchAppModule>());
+    settings.setLeftPanel(ModuleKind.launchApp);
+    settings.setRightPanel(ModuleKind.launchApp);
+    expect(settings.leftPanel.value, ModuleKind.launchApp);
+    expect(settings.rightPanel.value, ModuleKind.launchApp);
 
     final restored = SettingsState(await SharedPreferences.getInstance());
-    expect(restored.leftPanel.value, isA<LaunchAppModule>());
-    expect(restored.rightPanel.value, isA<LaunchAppModule>());
+    expect(restored.leftPanel.value, ModuleKind.launchApp);
+    expect(restored.rightPanel.value, ModuleKind.launchApp);
   });
 
   group('settings page', () {
     Future<ModuleDeps> pumpPage(WidgetTester tester) async {
       final deps = await _deps();
-      deps.settingsState.setLeftPanel(_module);
+      deps.settingsState.setLeftPanel(ModuleKind.launchApp);
       await tester.pumpWidget(
         MaterialApp(
           localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -172,7 +172,7 @@ void main() {
     tester,
   ) async {
     final deps = await _deps();
-    deps.settingsState.setLeftPanel(_module);
+    deps.settingsState.setLeftPanel(ModuleKind.launchApp);
     await tester.pumpWidget(
       MaterialApp(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -183,6 +183,7 @@ void main() {
             LauncherModuleProps(
               deps: deps,
               side: ModuleSide.left,
+              panelKey: GlobalKey(),
               isVisible: true,
               scrollLocked: false,
               onReorderStart: () {},

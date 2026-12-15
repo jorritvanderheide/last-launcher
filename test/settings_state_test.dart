@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:last_launcher/features/modules/launcher_module.dart';
-import 'package:last_launcher/features/modules/none_module.dart';
-import 'package:last_launcher/features/modules/tasks_module.dart';
+import 'package:last_launcher/features/modules/module_kind.dart';
 import 'package:last_launcher/features/settings/settings_state.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -37,8 +35,8 @@ void main() {
       expect(state.showHints.value, true);
       expect(state.removeOnComplete.value, false);
       expect(state.hideStatusBar.value, false);
-      expect(state.leftPanel.value, isA<NoneModule>());
-      expect(state.rightPanel.value, isA<NoneModule>());
+      expect(state.leftPanel.value, ModuleKind.none);
+      expect(state.rightPanel.value, ModuleKind.none);
     });
   });
 
@@ -170,7 +168,7 @@ void main() {
       expect(state.font.value, FontChoice.standard);
       expect(state.locked.value, false);
       expect(state.textSize.value, SettingsState.defaultTextSize);
-      expect(state.leftPanel.value, isA<NoneModule>());
+      expect(state.leftPanel.value, ModuleKind.none);
       expect(state.launchAppLeft.value, isNull);
     });
 
@@ -182,23 +180,22 @@ void main() {
 
   group('SettingsState panels', () {
     test('a module that allows both sides keeps both', () {
-      const everywhere = _EverywhereModule();
-      state.setLeftPanel(everywhere);
-      state.setRightPanel(everywhere);
-      expect(state.leftPanel.value.id, everywhere.id);
-      expect(state.rightPanel.value.id, everywhere.id);
+      state.setLeftPanel(ModuleKind.launchApp);
+      state.setRightPanel(ModuleKind.launchApp);
+      expect(state.leftPanel.value, ModuleKind.launchApp);
+      expect(state.rightPanel.value, ModuleKind.launchApp);
     });
 
     test('setLeftPanel', () {
-      state.setLeftPanel(TasksModule());
-      expect(state.leftPanel.value, isA<TasksModule>());
+      state.setLeftPanel(ModuleKind.tasks);
+      expect(state.leftPanel.value, ModuleKind.tasks);
     });
 
     test('setLeftPanel auto-clears conflicting right panel', () {
-      state.setRightPanel(TasksModule());
-      state.setLeftPanel(TasksModule());
-      expect(state.leftPanel.value, isA<TasksModule>());
-      expect(state.rightPanel.value, isA<NoneModule>());
+      state.setRightPanel(ModuleKind.tasks);
+      state.setLeftPanel(ModuleKind.tasks);
+      expect(state.leftPanel.value, ModuleKind.tasks);
+      expect(state.rightPanel.value, ModuleKind.none);
     });
   });
 
@@ -274,7 +271,7 @@ void main() {
       state.applyPreset(ThemePreset.extra);
       state.autoKeyboard.value = false;
       state.searchOnly.value = true;
-      state.setLeftPanel(TasksModule());
+      state.setLeftPanel(ModuleKind.tasks);
       state.removeOnComplete.value = true;
       state.hideStatusBar.value = true;
 
@@ -283,7 +280,7 @@ void main() {
       expect(restored.themeMode.value, ThemeMode.dark);
       expect(restored.autoKeyboard.value, false);
       expect(restored.searchOnly.value, true);
-      expect(restored.leftPanel.value, isA<TasksModule>());
+      expect(restored.leftPanel.value, ModuleKind.tasks);
       expect(restored.removeOnComplete.value, true);
       expect(restored.hideStatusBar.value, true);
     });
@@ -291,15 +288,15 @@ void main() {
     test('migrates legacy tasks_enabled=true flag', () async {
       SharedPreferences.setMockInitialValues({'tasks_enabled': true});
       final migrated = await _reload();
-      expect(migrated.leftPanel.value, isA<TasksModule>());
-      expect(migrated.rightPanel.value, isA<NoneModule>());
+      expect(migrated.leftPanel.value, ModuleKind.tasks);
+      expect(migrated.rightPanel.value, ModuleKind.none);
     });
 
     test('migrates legacy tasks_enabled=false flag', () async {
       SharedPreferences.setMockInitialValues({'tasks_enabled': false});
       final migrated = await _reload();
-      expect(migrated.leftPanel.value, isA<NoneModule>());
-      expect(migrated.rightPanel.value, isA<NoneModule>());
+      expect(migrated.leftPanel.value, ModuleKind.none);
+      expect(migrated.rightPanel.value, ModuleKind.none);
     });
   });
 
@@ -312,7 +309,7 @@ void main() {
       state.autoKeyboard.value = false;
       state.searchOnly.value = true;
       state.autoLaunch.value = false;
-      state.setLeftPanel(TasksModule());
+      state.setLeftPanel(ModuleKind.tasks);
       state.showHints.value = false;
       state.removeOnComplete.value = true;
       state.hideStatusBar.value = true;
@@ -322,25 +319,4 @@ void main() {
       expect(count, 8);
     });
   });
-}
-
-class _EverywhereModule extends LauncherModule {
-  const _EverywhereModule();
-
-  @override
-  String get id => 'everywhere';
-
-  @override
-  bool get allowsBothSides => true;
-
-  @override
-  String displayName(BuildContext context) => 'Everywhere';
-
-  @override
-  String hintName(BuildContext context, ModuleSide side, ModuleDeps deps) =>
-      'everywhere';
-
-  @override
-  Widget build(BuildContext context, LauncherModuleProps props) =>
-      const SizedBox.shrink();
 }

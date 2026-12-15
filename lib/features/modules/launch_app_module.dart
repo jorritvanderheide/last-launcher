@@ -12,13 +12,8 @@ import 'package:last_launcher/shared/widgets/appearance_scope.dart';
 class LaunchAppModule extends LauncherModule {
   const LaunchAppModule();
 
-  static const moduleId = 'launch_app';
-
   @override
-  String get id => moduleId;
-
-  @override
-  bool get allowsBothSides => true;
+  ModuleKind get kind => ModuleKind.launchApp;
 
   @override
   IconData get icon => Icons.launch;

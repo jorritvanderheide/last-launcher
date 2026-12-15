@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:last_launcher/features/app_drawer/app_list_state.dart';
 import 'package:last_launcher/features/modules/launch_app_module.dart';
+import 'package:last_launcher/features/modules/module_kind.dart';
 import 'package:last_launcher/features/modules/none_module.dart';
 import 'package:last_launcher/features/modules/tasks_module.dart';
 import 'package:last_launcher/features/modules/tasks/task_state.dart';
 import 'package:last_launcher/features/settings/settings_state.dart';
 import 'package:last_launcher/shared/data/models.dart';
 
-enum ModuleSide { left, right }
+export 'package:last_launcher/features/modules/module_kind.dart';
 
 /// The launcher state a module can see: in its panel, in the hints on home
 /// and on its settings page. Built once by the shell and handed down.
@@ -23,18 +24,12 @@ class ModuleDeps {
   final TaskState taskState;
 }
 
-/// A side panel that the user can pick for the left or right slot of home.
-///
-/// Adding a new panel: implement this interface, add an instance to
-/// [launcherModules], and add the relevant `panelXxx` strings in app_en.arb.
-/// No other site needs to be updated, settings included: a module with a
-/// [settingsPage] gets its own row there while it's on either side of home.
+/// What a [ModuleKind] shows: its panel beside home, its name, its hint on
+/// home and its settings page.
 abstract class LauncherModule {
   const LauncherModule();
 
-  /// Stable, persisted identifier (do not localize). Stored in
-  /// SharedPreferences as the panel-slot value.
-  String get id;
+  ModuleKind get kind;
 
   /// Title-case name shown in pickers and section headers.
   String displayName(BuildContext context);
@@ -50,16 +45,6 @@ abstract class LauncherModule {
   /// Build the panel widget. The shell passes layout/lifecycle props.
   Widget build(BuildContext context, LauncherModuleProps props);
 
-  /// Keys this module keeps its own data under (not its settings, which
-  /// live with the rest). Backups list them per module, so the data can be
-  /// left out of a backup or a restore. Default: none.
-  List<String> get storageKeys => const [];
-
-  /// Whether the module can sit on both sides of home at once. Not for a
-  /// module whose panel keeps state of its own, which would then exist twice.
-  /// Default: no.
-  bool get allowsBothSides => false;
-
   /// Called when a swipe comes to rest on this module's [side]. Returns
   /// whether to stay there: a module that acts rather than shows something
   /// returns false and the launcher goes straight back to home. [launch]
@@ -70,10 +55,11 @@ abstract class LauncherModule {
   /// This module's own settings page. Default: none.
   Widget? settingsPage(ModuleDeps deps) => null;
 
-  /// Hook for back-gesture / lifecycle reset paths. Return true if the
-  /// module consumed the action and the shell should not continue
-  /// dismissing (e.g. closing drawer, snapping to home). Default: false.
-  bool dismissActions() => false;
+  /// Hook for back-gesture / lifecycle reset paths, given the panel's
+  /// [LauncherModuleProps.panelKey]. Return true if the module consumed the
+  /// action and the shell should not continue dismissing (e.g. closing
+  /// drawer, snapping to home). Default: false.
+  bool dismissActions(GlobalKey panelKey) => false;
 }
 
 /// Props the shell passes to [LauncherModule.build]: where the panel is and
@@ -82,6 +68,7 @@ class LauncherModuleProps {
   const LauncherModuleProps({
     required this.deps,
     required this.side,
+    required this.panelKey,
     required this.isVisible,
     required this.scrollLocked,
     required this.onReorderStart,
@@ -90,6 +77,10 @@ class LauncherModuleProps {
 
   final ModuleDeps deps;
   final ModuleSide side;
+
+  /// The shell's key for this side's panel, for a module to put on the
+  /// widget [LauncherModule.dismissActions] reaches.
+  final GlobalKey panelKey;
   final bool isVisible;
   final bool scrollLocked;
   final VoidCallback onReorderStart;
@@ -99,18 +90,9 @@ class LauncherModuleProps {
   bool get swipeRight => side == ModuleSide.left;
 }
 
-/// Single source of truth for the list of selectable modules. Order here is
-/// the order shown in the settings picker.
-final List<LauncherModule> launcherModules = <LauncherModule>[
-  const NoneModule(),
-  TasksModule(),
-  const LaunchAppModule(),
-];
-
-/// Resolve a persisted id to a module, falling back to [NoneModule].
-LauncherModule moduleById(String? id) {
-  for (final m in launcherModules) {
-    if (m.id == id) return m;
-  }
-  return const NoneModule();
-}
+/// What [kind] shows.
+LauncherModule moduleFor(ModuleKind kind) => switch (kind) {
+  ModuleKind.none => const NoneModule(),
+  ModuleKind.tasks => const TasksModule(),
+  ModuleKind.launchApp => const LaunchAppModule(),
+};

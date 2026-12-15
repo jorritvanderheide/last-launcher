@@ -3,7 +3,6 @@ import 'package:last_launcher/l10n/app_localizations.dart';
 import 'package:last_launcher/features/app_drawer/app_list_state.dart';
 import 'package:last_launcher/features/home/home_state.dart';
 import 'package:last_launcher/features/modules/launcher_module.dart';
-import 'package:last_launcher/features/modules/none_module.dart';
 import 'package:last_launcher/shared/data/models.dart';
 import 'package:last_launcher/features/settings/settings_state.dart';
 import 'package:last_launcher/shared/widgets/action_row.dart';
@@ -186,17 +185,21 @@ class HomeScreenState extends State<HomeScreen> {
 
                   addHint(l10n.hintSwipeUp);
                   final deps = widget.moduleDeps;
-                  if (left is! NoneModule) {
+                  if (left != ModuleKind.none) {
                     addHint(
                       l10n.hintSwipeRightFor(
-                        left.hintName(context, ModuleSide.left, deps),
+                        moduleFor(
+                          left,
+                        ).hintName(context, ModuleSide.left, deps),
                       ),
                     );
                   }
-                  if (right is! NoneModule) {
+                  if (right != ModuleKind.none) {
                     addHint(
                       l10n.hintSwipeLeftFor(
-                        right.hintName(context, ModuleSide.right, deps),
+                        moduleFor(
+                          right,
+                        ).hintName(context, ModuleSide.right, deps),
                       ),
                     );
                   }

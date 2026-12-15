@@ -46,15 +46,13 @@ class TaskState extends ChangeNotifier {
     }
   }
 
+  // Both are the task list's data, ModuleKind.tasks.storageKeys, which a
+  // backup can leave out.
   static const _key = 'tasks';
   static const _lastClearKey = 'tasks_last_clear_date';
 
   /// The order and hidden tasks of the synced list: never backed up.
   static const _syncedViewKey = 'synced_task_view';
-
-  /// Every key this state stores under, so a backup can include or leave
-  /// out the task list as a whole.
-  static const storageKeys = [_key, _lastClearKey];
 
   final SharedPreferences _prefs;
   final AppChannel? _channel;

@@ -7,7 +7,7 @@ class NoneModule extends LauncherModule {
   const NoneModule();
 
   @override
-  String get id => 'none';
+  ModuleKind get kind => ModuleKind.none;
 
   @override
   String displayName(BuildContext context) =>

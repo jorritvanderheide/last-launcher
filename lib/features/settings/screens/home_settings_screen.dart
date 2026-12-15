@@ -59,7 +59,6 @@ class HomeSettingsScreen extends StatelessWidget {
   }
 }
 
-/// Picks by id: modules are identified by their id, not by instance.
 class _PanelTile extends StatelessWidget {
   const _PanelTile({
     required this.title,
@@ -68,17 +67,17 @@ class _PanelTile extends StatelessWidget {
   });
 
   final String title;
-  final LauncherModule current;
-  final ValueChanged<LauncherModule> onChanged;
+  final ModuleKind current;
+  final ValueChanged<ModuleKind> onChanged;
 
   @override
   Widget build(BuildContext context) {
-    return ChoiceTile<String>(
+    return ChoiceTile<ModuleKind>(
       title: title,
-      value: current.id,
-      options: [for (final module in launcherModules) module.id],
-      label: (context, id) => moduleById(id).displayName(context),
-      onChanged: (id) => onChanged(moduleById(id)),
+      value: current,
+      options: ModuleKind.values,
+      label: (context, kind) => moduleFor(kind).displayName(context),
+      onChanged: onChanged,
     );
   }
 }

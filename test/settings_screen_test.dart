@@ -4,10 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:last_launcher/features/app_drawer/app_list_state.dart';
 import 'package:last_launcher/features/home/home_state.dart';
-import 'package:last_launcher/features/modules/launch_app_module.dart';
 import 'package:last_launcher/features/modules/launcher_module.dart';
 import 'package:last_launcher/features/modules/tasks/task_state.dart';
-import 'package:last_launcher/features/modules/tasks_module.dart';
 import 'package:last_launcher/features/settings/screens/settings_screen.dart';
 import 'package:last_launcher/features/settings/screens/task_settings_screen.dart';
 import 'package:last_launcher/features/settings/settings_state.dart';
@@ -133,7 +131,7 @@ void main() {
 
   testWidgets('module rows sit right under Home', (tester) async {
     final settings = await _pumpSettings(tester);
-    settings.setLeftPanel(TasksModule());
+    settings.setLeftPanel(ModuleKind.tasks);
     await tester.pumpAndSettle();
 
     double top(String text) => tester.getTopLeft(find.text(text)).dy;
@@ -148,8 +146,8 @@ void main() {
 
   testWidgets('a module on both sides says so', (tester) async {
     final settings = await _pumpSettings(tester);
-    settings.setLeftPanel(const LaunchAppModule());
-    settings.setRightPanel(const LaunchAppModule());
+    settings.setLeftPanel(ModuleKind.launchApp);
+    settings.setRightPanel(ModuleKind.launchApp);
     await tester.pumpAndSettle();
     expect(
       find.text('${l10n.leftOfHome} · ${l10n.rightOfHome}'),
@@ -159,7 +157,7 @@ void main() {
 
   testWidgets('a module on either side gets its settings row', (tester) async {
     final settings = await _pumpSettings(tester);
-    settings.setRightPanel(TasksModule());
+    settings.setRightPanel(ModuleKind.tasks);
     await tester.pumpAndSettle();
 
     await tester.tap(find.text(l10n.sectionTasks));
@@ -401,7 +399,7 @@ void main() {
     await tester.tap(find.text(l10n.sectionTasks).last);
     await tester.pumpAndSettle();
 
-    expect(settings.leftPanel.value, isA<TasksModule>());
+    expect(settings.leftPanel.value, ModuleKind.tasks);
   });
 
   testWidgets('alignment is a home setting, not an appearance one', (

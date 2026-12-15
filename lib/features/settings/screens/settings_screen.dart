@@ -107,8 +107,9 @@ class _SettingsScreenState extends State<SettingsScreen>
         // The modules chosen on Home, right under it; one row per module,
         // even when it sits on both sides.
         for (final module in {
-          for (final m in [s.leftPanel.value, s.rightPanel.value]) m.id: m,
-        }.values)
+          s.leftPanel.value,
+          s.rightPanel.value,
+        }.map(moduleFor))
           if (module.settingsPage(widget.moduleDeps) case final page?)
             // Indented under Home, where the module is picked, and saying
             // which side it's on.
@@ -121,8 +122,8 @@ class _SettingsScreenState extends State<SettingsScreen>
               title: Text(module.displayName(context)),
               subtitle: Text(
                 [
-                  if (s.leftPanel.value.id == module.id) l10n.leftOfHome,
-                  if (s.rightPanel.value.id == module.id) l10n.rightOfHome,
+                  if (s.leftPanel.value == module.kind) l10n.leftOfHome,
+                  if (s.rightPanel.value == module.kind) l10n.rightOfHome,
                 ].join(' · '),
               ),
               onTap: () => pushSettingsPage(context, page),

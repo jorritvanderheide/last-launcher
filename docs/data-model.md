@@ -141,7 +141,7 @@ which only another app can leave behind: without it they'd become subtasks
 of whatever is above.
 
 `tasks` and `tasks_last_clear_date` belong to the Tasks module (its
-`storageKeys`), so a backup can leave them out.
+`ModuleKind.storageKeys`), so a backup can leave them out.
 
 ## The synced task list
 
