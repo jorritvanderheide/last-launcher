@@ -30,16 +30,24 @@ class TasksUnavailable implements Exception {
   String toString() => 'TasksUnavailable: $message';
 }
 
+/// Something Android told the launcher. Everyone listening hears each one.
+class ChannelEvent extends ChangeNotifier {
+  void fire() => notifyListeners();
+}
+
 class AppChannel {
   AppChannel();
 
   static const _channel = MethodChannel('nl.bw20.last_launcher/apps');
 
-  VoidCallback? onOpenSettings;
-  VoidCallback? onGoHome;
+  /// The system asked for the launcher's settings.
+  final openSettings = ChannelEvent();
+
+  /// Home was pressed while the launcher was already in front.
+  final goHome = ChannelEvent();
 
   /// The tasks in a watched tasks app changed, here or elsewhere.
-  VoidCallback? onTasksChanged;
+  final tasksChanged = ChannelEvent();
 
   int _awaitingResults = 0;
 
@@ -59,12 +67,13 @@ class AppChannel {
 
   void initialize() {
     _channel.setMethodCallHandler((call) async {
-      if (call.method == 'openSettings') {
-        onOpenSettings?.call();
-      } else if (call.method == 'goHome') {
-        onGoHome?.call();
-      } else if (call.method == 'tasksChanged') {
-        onTasksChanged?.call();
+      switch (call.method) {
+        case 'openSettings':
+          openSettings.fire();
+        case 'goHome':
+          goHome.fire();
+        case 'tasksChanged':
+          tasksChanged.fire();
       }
       return null;
     });
@@ -401,8 +410,7 @@ class AppChannel {
     return ids.cast<String, String>();
   }
 
-  /// Calls [onTasksChanged] when the tasks at [authority] change; null
-  /// stops.
+  /// Fires [tasksChanged] when the tasks at [authority] change; null stops.
   Future<void> watchTasks(String? authority) async {
     try {
       await _channel.invokeMethod<void>('watchTasks', {'authority': authority});

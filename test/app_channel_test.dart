@@ -43,6 +43,34 @@ void main() {
     expect(await channel.getAccentColors(), await channel.getAccentColors());
   });
 
+  test('everyone listening hears an event from Android', () async {
+    final channel = AppChannel()..initialize();
+    var first = 0;
+    var second = 0;
+    void heardFirst() => first++;
+    channel.goHome.addListener(heardFirst);
+    channel.goHome.addListener(() => second++);
+
+    Future<void> send(String method) => TestDefaultBinaryMessengerBinding
+        .instance
+        .defaultBinaryMessenger
+        .handlePlatformMessage(
+          _channel.name,
+          const StandardMethodCodec().encodeMethodCall(MethodCall(method)),
+          (_) {},
+        );
+
+    await send('goHome');
+    expect((first, second), (1, 1));
+
+    // One leaving doesn't take the other with it, and other events are
+    // for others.
+    channel.goHome.removeListener(heardFirst);
+    await send('goHome');
+    await send('tasksChanged');
+    expect((first, second), (1, 2));
+  });
+
   test('awaiting a file picker is flagged until it answers', () async {
     final answer = Completer<Object?>();
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger

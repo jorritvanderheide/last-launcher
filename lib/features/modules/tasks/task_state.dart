@@ -40,7 +40,7 @@ class TaskState extends ChangeNotifier {
       _settings = settings {
     _load();
     if (channel != null && settings != null) {
-      channel.onTasksChanged = _providerChanged;
+      channel.tasksChanged.addListener(_providerChanged);
       settings.taskSource.addListener(_sourceChanged);
       _sourceChanged();
     }
@@ -481,6 +481,7 @@ class TaskState extends ChangeNotifier {
   @override
   void dispose() {
     _refreshSoon?.cancel();
+    _channel?.tasksChanged.removeListener(_providerChanged);
     _settings?.taskSource.removeListener(_sourceChanged);
     super.dispose();
   }

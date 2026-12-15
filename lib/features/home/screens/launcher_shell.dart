@@ -85,14 +85,9 @@ class _LauncherShellState extends State<LauncherShell>
   bool _isReorderingTasks = false;
   bool _isReorderingHome = false;
 
-  late final VoidCallback _onOpenSettingsHandler;
-  late final VoidCallback _onGoHomeHandler;
-
   @override
   void initState() {
     super.initState();
-    _onOpenSettingsHandler = _openSettings;
-    _onGoHomeHandler = _goHome;
     WidgetsBinding.instance.addObserver(this);
     _sheetAnim = AnimationController(vsync: this, duration: Duration.zero)
       ..addListener(() {
@@ -108,8 +103,8 @@ class _LauncherShellState extends State<LauncherShell>
           _pageFraction = _pageAnimFrom + (_pageAnimTo - _pageAnimFrom) * t;
         });
       });
-    widget.appChannel.onOpenSettings = _onOpenSettingsHandler;
-    widget.appChannel.onGoHome = _onGoHomeHandler;
+    widget.appChannel.openSettings.addListener(_openSettings);
+    widget.appChannel.goHome.addListener(_goHome);
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
       if (await widget.appChannel.consumePendingOpenSettings()) {
@@ -200,12 +195,8 @@ class _LauncherShellState extends State<LauncherShell>
 
   @override
   void dispose() {
-    if (widget.appChannel.onOpenSettings == _onOpenSettingsHandler) {
-      widget.appChannel.onOpenSettings = null;
-    }
-    if (widget.appChannel.onGoHome == _onGoHomeHandler) {
-      widget.appChannel.onGoHome = null;
-    }
+    widget.appChannel.openSettings.removeListener(_openSettings);
+    widget.appChannel.goHome.removeListener(_goHome);
     WidgetsBinding.instance.removeObserver(this);
     _sheetAnim.dispose();
     _pageAnim.dispose();
