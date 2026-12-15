@@ -114,25 +114,29 @@ void main() {
     expect(_field(tester).bottom, greaterThan(_screen.height - 300 - 40));
   });
 
-  testWidgets('the list runs up from it, first app nearest', (tester) async {
+  testWidgets('a long list reads from the top, A first', (tester) async {
     await _pump(tester, extraApps: 40);
-    final field = _field(tester);
-    final first = tester.getRect(find.text('App 0'));
-    expect(first.bottom, lessThan(field.top));
-    expect(first.bottom, closeTo(field.top, 60));
-    expect(tester.getRect(find.text('App 1')).bottom, lessThan(first.top + 1));
-    // The end of the list is off the top, out of sight.
-    expect(find.text('Notes'), findsNothing);
+    expect(
+      tester.getRect(find.text('App 0')).top,
+      lessThan(_screen.height / 4),
+    );
+    expect(
+      tester.getRect(find.text('App 1')).top,
+      greaterThan(tester.getRect(find.text('App 0')).top),
+    );
+    // So a pull down at the top closes the drawer.
+    expect(_atTop.value, isTrue);
   });
 
-  testWidgets('the best match sits right above it', (tester) async {
+  testWidgets('search results sit right above it', (tester) async {
     await _pump(tester);
     await tester.enterText(find.byType(TextField), 'ma');
     await tester.pump();
+    // A short list sits right above the field, still in order.
     final mail = tester.getRect(find.text('Mail'));
     final maps = tester.getRect(find.text('Maps'));
-    expect(mail.bottom, closeTo(_field(tester).top, 60));
-    expect(maps.bottom, lessThan(mail.top + 1));
+    expect(maps.bottom, closeTo(_field(tester).top, 60));
+    expect(mail.bottom, lessThan(maps.top + 1));
   });
 
   testWidgets('no results lines up on the left, clear of the fade', (
@@ -149,11 +153,13 @@ void main() {
     );
   });
 
-  testWidgets('a pull that starts on the field may close the drawer', (
+  testWidgets('a pull on the field closes the drawer, even scrolled', (
     tester,
   ) async {
     await _pump(tester, extraApps: 40);
-    // A long list at its start, next to the field: pulling down scrolls it.
+    // Scrolled down, a pull on the list scrolls it back.
+    await tester.drag(find.text('App 0'), const Offset(0, -300));
+    await tester.pumpAndSettle();
     expect(_atTop.value, isFalse);
     final gesture = await tester.startGesture(_field(tester).center);
     expect(_atTop.value, isTrue);
@@ -172,26 +178,13 @@ void main() {
     tester,
   ) async {
     await _pump(tester, extraApps: 40);
-    // The list runs upwards, so pulling down scrolls it.
-    await tester.drag(find.text('App 0'), const Offset(0, 300));
+    await tester.drag(find.text('App 0'), const Offset(0, -300));
     await tester.pumpAndSettle();
     expect(_atTop.value, isFalse);
 
     await tester.enterText(find.byType(TextField), 'map');
     await tester.pumpAndSettle();
     expect(_atTop.value, isTrue);
-  });
-
-  testWidgets('a list the keyboard makes too long scrolls before it closes', (
-    tester,
-  ) async {
-    // Nine rows fit the whole screen, but not what the keyboard leaves.
-    await _pump(tester, extraApps: 6);
-    expect(_atTop.value, isTrue);
-
-    _keyboard.value = 300;
-    await tester.pumpAndSettle();
-    expect(_atTop.value, isFalse);
   });
 
   testWidgets('with Search at the bottom off, it is at the top', (

@@ -4,6 +4,12 @@ What changed in each release of Last Launcher, newest first. What counts as
 breaking is in [Compatibility](docs/compatibility.md). The stores show a
 shorter version of the same notes, from `fastlane/metadata/android/`.
 
+## Unreleased
+
+- With **Search at the bottom**, the app list reads from the top again, A
+  first, so a swipe down at the top closes the app drawer as it used to. While
+  you type, the results still sit right above the search field.
+
 ## 1.6.1
 
 - With **Search at the bottom**, the app list now runs up from the search

@@ -176,21 +176,14 @@ class _AppDrawerSheetState extends State<AppDrawerSheet>
     _focus.scrolled(position.pixels, maxExtent: position.maxScrollExtent);
   }
 
-  bool get _atBottom => widget.settingsState.searchAtBottom.value;
-
   /// Tells the shell whether a pull down may close the drawer: only from the
-  /// top of the list, so scrolling it doesn't. With the field at the
-  /// bottom the list runs upwards, so its top is where it ends.
+  /// top of the list, so scrolling it doesn't.
   void _syncAtTop() {
     if (!mounted) return;
     final position = _scrollController.hasClients
         ? _scrollController.position
         : null;
-    widget.isAtTop.value =
-        position == null ||
-        (_atBottom
-            ? position.pixels >= position.maxScrollExtent
-            : position.pixels <= 0);
+    widget.isAtTop.value = position == null || position.pixels <= 0;
   }
 
   void _onSearchChanged(String query) {
@@ -520,9 +513,9 @@ class _AppDrawerSheetState extends State<AppDrawerSheet>
                       : _buildList(atBottom: true),
                 ),
                 const SizedBox(height: 8),
-                // The list runs up from here, so pulling down scrolls it; a
-                // pull that starts on the field closes the drawer instead.
-                // This hears the touch before the shell does.
+                // A pull that starts on the field closes the drawer, even
+                // with the list scrolled. This hears the touch before the
+                // shell does.
                 Listener(
                   onPointerDown: (_) => widget.isAtTop.value = true,
                   onPointerUp: (_) => _syncAtTop(),
@@ -567,14 +560,18 @@ class _AppDrawerSheetState extends State<AppDrawerSheet>
     );
   }
 
-  /// The results. With the field at the bottom the list runs up from it:
-  /// the first app, or the best match, right above the field, and the rest
-  /// further up.
+  /// The results, A at the top, so a pull down at the top closes the drawer
+  /// wherever the field is. With the field at the bottom, a list short
+  /// enough to fit, as while typing, sits right above it, so the best match
+  /// is near the thumb; a longer one fills the space from the top.
   Widget _buildList({required bool atBottom}) {
-    // Clear of the fade at the field's end, and some room at the far end.
     final padding = atBottom
-        ? const EdgeInsets.only(top: 32, bottom: FadeOverflow.defaultSize)
+        // Clear of the fade next to the field.
+        ? const EdgeInsets.only(top: 8, bottom: FadeOverflow.defaultSize)
         : const EdgeInsets.only(top: 8, bottom: 32);
+    Widget nextToField(Widget child) => atBottom
+        ? Align(alignment: Alignment.bottomCenter, child: child)
+        : child;
     // The list changes size without scrolling, as the keyboard comes up or
     // a search narrows it, and whether a pull down may close the drawer
     // changes with it.
@@ -589,32 +586,44 @@ class _AppDrawerSheetState extends State<AppDrawerSheet>
           return false;
         },
         child: FadeOverflow(
-          child: ListenableBuilder(
-            listenable: _shown,
-            builder: (context, _) {
-              final results = _results;
-              if (results.action case final action?) {
-                return ListView(
+          child: LayoutBuilder(
+            builder: (context, constraints) => ListenableBuilder(
+              listenable: _shown,
+              builder: (context, _) {
+                final results = _results;
+                if (results.action case final action?) {
+                  return nextToField(
+                    ListView(
+                      controller: _scrollController,
+                      shrinkWrap: atBottom,
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      padding: padding,
+                      children: [_buildActionRow(context, action)],
+                    ),
+                  );
+                }
+                if (results.isEmpty && results.isSearching) {
+                  return _buildEmptyState(context, atBottom: atBottom);
+                }
+                final rowHeight = AppLabel.itemHeightFor(
+                  AppLabel.fontSizeOf(context),
+                );
+                final fits =
+                    results.apps.length * rowHeight + padding.vertical <=
+                    constraints.maxHeight;
+                final list = ListView.builder(
                   controller: _scrollController,
-                  reverse: atBottom,
+                  // Only ever for a list that fits, so it lays out few rows.
+                  shrinkWrap: atBottom && fits,
                   physics: const AlwaysScrollableScrollPhysics(),
                   padding: padding,
-                  children: [_buildActionRow(context, action)],
+                  itemCount: results.apps.length,
+                  itemBuilder: (context, index) =>
+                      _buildRow(context, results.apps[index], results),
                 );
-              }
-              if (results.isEmpty && results.isSearching) {
-                return _buildEmptyState(context, atBottom: atBottom);
-              }
-              return ListView.builder(
-                controller: _scrollController,
-                reverse: atBottom,
-                physics: const AlwaysScrollableScrollPhysics(),
-                padding: padding,
-                itemCount: results.apps.length,
-                itemBuilder: (context, index) =>
-                    _buildRow(context, results.apps[index], results),
-              );
-            },
+                return atBottom && fits ? nextToField(list) : list;
+              },
+            ),
           ),
         ),
       ),

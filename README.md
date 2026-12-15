@@ -134,9 +134,9 @@ the only match.
 - **Extra character** waits for one more letter before opening, if apps with
   similar names keep opening too early.
 - **Search only** shows no list at all: just the field, until you type.
-- **Search at the bottom** is on to start with: the list runs up from the
-  field, so the first app, or the best match, is right above it. Turn it off
-  to have the field at the top of the drawer instead.
+- **Search at the bottom** is on to start with: while you type, the results
+  sit right above the field, so the best match is near your thumb. Turn it
+  off to have the field at the top of the drawer instead.
 - **Match original name** finds an app you renamed by its own name too.
 
 ### 5.2 The home screen
