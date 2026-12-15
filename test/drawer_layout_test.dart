@@ -194,7 +194,7 @@ void main() {
     tester,
   ) async {
     // Nine rows: too many with the keyboard up, few enough without it.
-    await _pump(tester, extraApps: 6, keyboard: 300);
+    await _pump(tester, atBottom: true, extraApps: 6, keyboard: 300);
     await tester.tap(find.byType(TextField));
     await tester.pump();
     bool focused() => tester
@@ -214,6 +214,46 @@ void main() {
     _keyboard.value = 0;
     await tester.pumpAndSettle();
     expect(tester.getRect(find.text('App 0')).top, closeTo(before, 1));
+  });
+
+  testWidgets('tapping the field after that moves nothing either', (
+    tester,
+  ) async {
+    await _pump(tester, atBottom: true, extraApps: 6, keyboard: 300);
+    await tester.tap(find.byType(TextField));
+    await tester.pump();
+    await tester.drag(find.text('App 0'), const Offset(0, -60));
+    await tester.pump();
+    _keyboard.value = 0;
+    await tester.pumpAndSettle();
+    final before = tester.getRect(find.text('App 0')).top;
+
+    // Focus comes first; the keyboard rises over a few frames after.
+    await tester.tap(find.byType(TextField));
+    await tester.pump();
+    expect(tester.getRect(find.text('App 0')).top, closeTo(before, 1));
+    for (var height = 30.0; height <= 300; height += 30) {
+      _keyboard.value = height;
+      await tester.pump(const Duration(milliseconds: 16));
+      expect(tester.getRect(find.text('App 0')).top, closeTo(before, 1));
+    }
+  });
+
+  testWidgets('a list scrolled into the keyboard'
+      's room keeps it as it comes back', (tester) async {
+    // Sixteen rows: too many even without the keyboard.
+    await _pump(tester, atBottom: true, extraApps: 13, keyboard: 300);
+    await tester.tap(find.byType(TextField));
+    await tester.pump();
+    await tester.drag(find.text('App 0'), const Offset(0, -2000));
+    await tester.pumpAndSettle();
+    _keyboard.value = 0;
+    await tester.pumpAndSettle();
+    final before = tester.getRect(find.text('Notes')).top;
+
+    await tester.tap(find.byType(TextField));
+    await tester.pump();
+    expect(tester.getRect(find.text('Notes')).top, closeTo(before, 1));
   });
 
   testWidgets('the search field is at the top by default', (tester) async {

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:last_launcher/l10n/app_localizations.dart';
 import 'package:last_launcher/features/app_drawer/app_list_state.dart';
 import 'package:last_launcher/features/app_drawer/drawer_results.dart';
+import 'package:last_launcher/features/app_drawer/list_placement.dart';
 import 'package:last_launcher/features/app_drawer/prefix_names.dart';
 import 'package:last_launcher/features/app_drawer/prefixes.dart';
 import 'package:last_launcher/features/app_drawer/ranking.dart';
@@ -152,24 +153,27 @@ class _AppDrawerSheetState extends State<AppDrawerSheet>
   /// away; see [_onFocusChange].
   double _keyboardGap = 0;
 
+  /// The height of one row as it's drawn: the label's line, at the text
+  /// size and the system's font scale, and its padding.
+  double _rowHeight(BuildContext context) {
+    final lineHeight = Theme.of(context).textTheme.titleLarge?.height ?? 1.2;
+    final fontSize = MediaQuery.textScalerOf(
+      context,
+    ).scale(AppLabel.fontSizeOf(context));
+    return fontSize * lineHeight + 2 * AppLabel.verticalPadding;
+  }
+
   /// With the field at the bottom, the list gets taller as the keyboard
   /// goes, so a list that's only a little too long would fit, and jump back
   /// to its top. So when scrolling sends the keyboard away, the room it took
-  /// stays at the end of the list, and nothing moves. It goes once the
-  /// keyboard is back.
+  /// stays at the end of the list, and nothing moves. It only goes once the
+  /// list is back at its top, where taking it away moves nothing.
   void _onFocusChange() {
-    if (!mounted) return;
+    if (!mounted || _focus.node.hasFocus) return;
     final scrolled =
         _scrollController.hasClients && _scrollController.offset > 0;
-    final focused = _focus.node.hasFocus;
-    final gap = !focused && scrolled ? _keyboardRoom() : 0.0;
-    final heldStill = _heldStill && !focused;
-    if (gap != _keyboardGap || heldStill != _heldStill) {
-      setState(() {
-        _keyboardGap = gap;
-        _heldStill = heldStill;
-      });
-    }
+    final gap = scrolled ? max(_keyboardGap, _keyboardRoom()) : _keyboardGap;
+    if (gap != _keyboardGap) setState(() => _keyboardGap = gap);
   }
 
   void _handleOpened() {
@@ -212,6 +216,9 @@ class _AppDrawerSheetState extends State<AppDrawerSheet>
     if (_activeAppKey != null) setState(() => _activeAppKey = null);
     _syncAtTop();
     final position = _scrollController.position;
+    if (position.pixels <= 0 && _keyboardGap > 0) {
+      setState(() => _keyboardGap = 0);
+    }
     _focus.scrolled(position.pixels, maxExtent: position.maxScrollExtent);
   }
 
@@ -647,22 +654,25 @@ class _AppDrawerSheetState extends State<AppDrawerSheet>
                 if (results.isEmpty && results.isSearching) {
                   return _buildEmptyState(context, atBottom: atBottom);
                 }
-                final rowHeight = AppLabel.itemHeightFor(
-                  AppLabel.fontSizeOf(context),
+                final listHeight =
+                    results.apps.length * _rowHeight(context) +
+                    padding.vertical;
+                // Only read by the next build, so it needs no setState.
+                _heldStill = stillHeld(
+                  heldStill: _heldStill,
+                  focused: _focus.node.hasFocus,
+                  listHeight: listHeight,
+                  space: constraints.maxHeight,
                 );
-                final height =
-                    results.apps.length * rowHeight + padding.vertical;
-                final fits = height <= constraints.maxHeight;
-                // Too long only while the keyboard is up: a swipe sends the
-                // keyboard away instead of scrolling a list about to fit.
-                final holdStill =
-                    atBottom &&
-                    !fits &&
-                    _keyboardRoom() > 0 &&
-                    height <= constraints.maxHeight + _keyboardRoom();
-                // Right above the field, unless a swipe just sent the
-                // keyboard away: then it stays where it was.
-                final nearField = atBottom && fits && !_heldStill;
+                final placement = placeList(
+                  atBottom: atBottom,
+                  listHeight: listHeight,
+                  space: constraints.maxHeight,
+                  keyboardRoom: _keyboardRoom(),
+                  heldStill: _heldStill,
+                );
+                final nearField = placement == ListPlacement.nearField;
+                final holdStill = placement == ListPlacement.holdStill;
                 final list = ListView.builder(
                   controller: _scrollController,
                   // Only ever for a list that fits, so it lays out few rows.

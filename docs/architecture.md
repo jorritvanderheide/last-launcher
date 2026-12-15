@@ -50,7 +50,7 @@ flowchart TD
 | `shell_gestures.dart` | What a drag becomes, where it follows the finger and where it settles |
 | `home_state.dart`, `screens/home_screen.dart` | The pinned apps, how many fit, and the home screen |
 | **`lib/features/app_drawer/`** | **Search** |
-| `search.dart`, `ranking.dart`, `drawer_results.dart` | Matching a query against names, the order of the results, and what the drawer shows for a query (`DrawerResults`) |
+| `search.dart`, `ranking.dart`, `drawer_results.dart`, `list_placement.dart` | Matching a query against names, the order of the results, what the drawer shows for a query (`DrawerResults`), and where its list sits with the field at the bottom |
 | `prefixes.dart`, `prefix_names.dart` | Search prefixes and what they do |
 | `app_list_state.dart` | The installed apps, custom labels and hidden apps |
 | `widgets/app_drawer_sheet.dart` | The drawer: its list, auto-launch and Enter |
@@ -104,10 +104,10 @@ flowchart TD
 ## Rules
 
 **Every decision is in pure Dart, with a test.** Search and ranking, quick
-launch hints, search prefixes, what a drag on the shell becomes, subtasks,
-synced task lists, backups and the rules between settings are plain Dart
-without widgets. Screens and the Kotlin side only wire them up, so the rules
-are tested without a phone.
+launch hints, search prefixes, where the drawer's list sits, what a drag on
+the shell becomes, subtasks, synced task lists, backups and the rules between
+settings are plain Dart without widgets. Screens and the Kotlin side only
+wire them up, so the rules are tested without a phone.
 
 **It connects to nothing.** The app has no INTERNET permission. A search
 prefix that opens a link hands it to another app; a synced task list is read
