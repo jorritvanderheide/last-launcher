@@ -135,6 +135,19 @@ class _AppDrawerSheetState extends State<AppDrawerSheet>
     super.dispose();
   }
 
+  /// Whether a swipe sent the keyboard away from a list that held still, so
+  /// it stays at its top rather than dropping down with the field. Until
+  /// the keyboard is back.
+  bool _heldStill = false;
+
+  /// How much taller the list gets once the keyboard is down: only with the
+  /// field at the bottom, which then drops onto the navigation bar.
+  double _keyboardRoom() {
+    if (!widget.settingsState.searchAtBottom.value) return 0;
+    final keyboard = MediaQuery.viewInsetsOf(context).bottom;
+    return max(0, keyboard - MediaQuery.paddingOf(context).bottom);
+  }
+
   /// Room kept at the end of the list for a keyboard that scrolling sent
   /// away; see [_onFocusChange].
   double _keyboardGap = 0;
@@ -148,17 +161,15 @@ class _AppDrawerSheetState extends State<AppDrawerSheet>
     if (!mounted) return;
     final scrolled =
         _scrollController.hasClients && _scrollController.offset > 0;
-    final gap =
-        !_focus.node.hasFocus &&
-            widget.settingsState.searchAtBottom.value &&
-            scrolled
-        ? max(
-            0.0,
-            MediaQuery.viewInsetsOf(context).bottom -
-                MediaQuery.paddingOf(context).bottom,
-          )
-        : 0.0;
-    if (gap != _keyboardGap) setState(() => _keyboardGap = gap);
+    final focused = _focus.node.hasFocus;
+    final gap = !focused && scrolled ? _keyboardRoom() : 0.0;
+    final heldStill = _heldStill && !focused;
+    if (gap != _keyboardGap || heldStill != _heldStill) {
+      setState(() {
+        _keyboardGap = gap;
+        _heldStill = heldStill;
+      });
+    }
   }
 
   void _handleOpened() {
@@ -639,20 +650,41 @@ class _AppDrawerSheetState extends State<AppDrawerSheet>
                 final rowHeight = AppLabel.itemHeightFor(
                   AppLabel.fontSizeOf(context),
                 );
-                final fits =
-                    results.apps.length * rowHeight + padding.vertical <=
-                    constraints.maxHeight;
+                final height =
+                    results.apps.length * rowHeight + padding.vertical;
+                final fits = height <= constraints.maxHeight;
+                // Too long only while the keyboard is up: a swipe sends the
+                // keyboard away instead of scrolling a list about to fit.
+                final holdStill =
+                    atBottom &&
+                    !fits &&
+                    _keyboardRoom() > 0 &&
+                    height <= constraints.maxHeight + _keyboardRoom();
+                // Right above the field, unless a swipe just sent the
+                // keyboard away: then it stays where it was.
+                final nearField = atBottom && fits && !_heldStill;
                 final list = ListView.builder(
                   controller: _scrollController,
                   // Only ever for a list that fits, so it lays out few rows.
-                  shrinkWrap: atBottom && fits,
-                  physics: const AlwaysScrollableScrollPhysics(),
+                  shrinkWrap: nearField,
+                  physics: holdStill
+                      ? const NeverScrollableScrollPhysics()
+                      : const AlwaysScrollableScrollPhysics(),
                   padding: padding,
                   itemCount: results.apps.length,
                   itemBuilder: (context, index) =>
                       _buildRow(context, results.apps[index], results),
                 );
-                return atBottom && fits ? nextToField(list) : list;
+                final placed = nearField ? nextToField(list) : list;
+                if (!holdStill) return placed;
+                return GestureDetector(
+                  onVerticalDragUpdate: (details) {
+                    if (details.delta.dy >= 0) return;
+                    setState(() => _heldStill = true);
+                    _focus.swipedStill();
+                  },
+                  child: placed,
+                );
               },
             ),
           ),

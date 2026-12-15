@@ -190,7 +190,7 @@ void main() {
     expect(_atTop.value, isTrue);
   });
 
-  testWidgets('scrolling sends the keyboard away without the list jumping', (
+  testWidgets('a list that fits without the keyboard holds still when swiped', (
     tester,
   ) async {
     // Nine rows: too many with the keyboard up, few enough without it.
@@ -202,11 +202,13 @@ void main() {
         .focusNode
         .hasFocus;
     expect(focused(), isTrue);
+    final before = tester.getRect(find.text('App 0')).top;
 
+    // The swipe only sends the keyboard away; the list doesn't scroll.
     await tester.drag(find.text('App 0'), const Offset(0, -60));
     await tester.pump();
     expect(focused(), isFalse);
-    final before = tester.getRect(find.text('App 0')).top;
+    expect(tester.getRect(find.text('App 0')).top, closeTo(before, 1));
 
     // The keyboard goes, and the field drops onto the navigation bar.
     _keyboard.value = 0;

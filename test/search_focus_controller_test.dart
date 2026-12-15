@@ -85,6 +85,16 @@ void main() {
     expect(controller.hasFocus, isFalse);
   });
 
+  testWidgets('a swipe on a list that holds still sends the keyboard away', (
+    tester,
+  ) async {
+    final controller = await _mount(tester);
+    await _open(tester, controller);
+    controller.swipedStill();
+    await tester.pump();
+    expect(controller.hasFocus, isFalse);
+  });
+
   testWidgets('scrolling within the threshold keeps the keyboard', (
     tester,
   ) async {

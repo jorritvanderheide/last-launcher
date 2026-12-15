@@ -6,9 +6,10 @@ shorter version of the same notes, from `fastlane/metadata/android/`.
 
 ## Unreleased
 
-- With **Search at the bottom**, scrolling the app list sends the keyboard
-  away without the list jumping back, even when it would fit without the
-  keyboard.
+- With **Search at the bottom**, a swipe on an app list that would fit
+  without the keyboard only sends the keyboard away: the list stays where it
+  is. A longer list scrolls, and stays where you scrolled it as the keyboard
+  goes.
 - **App drawer**, in settings, only says how many apps it leaves out when it
   leaves some out, instead of saying None.
 - The search field is at the top of the app drawer again to start with.

@@ -107,6 +107,13 @@ class SearchFocusController {
     }
   }
 
+  /// A swipe on a list that holds still while the keyboard is up, as it
+  /// would fit without it: the swipe sends the keyboard away instead of
+  /// scrolling.
+  void swipedStill() {
+    if (node.hasFocus) node.unfocus();
+  }
+
   /// A new scroll gesture started. Only meaningful under
   /// [OverscrollPolicy.cumulative].
   void scrollStarted() => _overscrollTotal = 0;
