@@ -6,6 +6,8 @@ shorter version of the same notes, from `fastlane/metadata/android/`.
 
 ## Unreleased
 
+- **App drawer**, in settings, only says how many apps it leaves out when it
+  leaves some out, instead of saying None.
 - The search field is at the top of the app drawer again to start with.
   **Search at the bottom**, under App drawer, still puts it above the
   keyboard. If you chose it yourself, it stays where you put it.

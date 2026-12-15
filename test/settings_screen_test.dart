@@ -106,6 +106,24 @@ SwitchListTile _switch(WidgetTester tester, String title) =>
     tester.widget(find.widgetWithText(SwitchListTile, title));
 
 void main() {
+  testWidgets('App drawer only mentions hidden apps when there are some', (
+    tester,
+  ) async {
+    await _pumpSettings(tester);
+    expect(find.text(l10n.hiddenAppsNone), findsNothing);
+
+    // A pinned app is left out of the drawer too.
+    await _pumpSettings(
+      tester,
+      stored: {
+        'pinned_apps': PinnedApp.encodeList([
+          const PinnedApp(packageName: 'org.maps', label: 'Maps'),
+        ]),
+      },
+    );
+    expect(find.text(l10n.hiddenAppsCount(1)), findsOneWidget);
+  });
+
   testWidgets('root lists the categories that apply', (tester) async {
     await _pumpSettings(tester);
 

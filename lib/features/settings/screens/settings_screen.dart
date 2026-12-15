@@ -131,12 +131,15 @@ class _SettingsScreenState extends State<SettingsScreen>
         ListTile(
           leading: const Icon(Icons.search),
           title: Text(l10n.sectionAppDrawer),
-          subtitle: Text(
-            hiddenAppSummary(
-              context,
-              hiddenAppCount(widget.appListState, widget.homeState, s),
-            ),
-          ),
+          // Only worth a line when the drawer leaves something out.
+          subtitle: switch (hiddenAppCount(
+            widget.appListState,
+            widget.homeState,
+            s,
+          )) {
+            0 => null,
+            final count => Text(hiddenAppSummary(context, count)),
+          },
           onTap: () => pushSettingsPage(
             context,
             DrawerSettingsScreen(
