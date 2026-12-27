@@ -4,6 +4,12 @@ What changed in each release of Last Launcher, newest first. What counts as
 breaking is in [Compatibility](docs/compatibility.md). The stores show a
 shorter version of the same notes, from `fastlane/metadata/android/`.
 
+## 1.6.3
+
+- In Simplified Chinese, **Vertical alignment**, **Tint background**,
+  **Search at the bottom** and the message when an app can't be opened are
+  translated now too, and **Style** reads better.
+
 ## 1.6.2
 
 - With **Search at the bottom**, a swipe on an app list that only runs past

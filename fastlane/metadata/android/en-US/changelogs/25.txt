@@ -1,0 +1,4 @@
+## Changes
+
+- Fix: the newest settings and messages are in Simplified Chinese too
+- Fix: better Chinese wording for Style
