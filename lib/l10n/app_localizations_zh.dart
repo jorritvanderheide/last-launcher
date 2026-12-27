@@ -57,7 +57,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get themeExtra => '扩展';
 
   @override
-  String get themeStyleTitle => '样式';
+  String get themeStyleTitle => '风格';
 
   @override
   String get themeStyleStandard => '标准';
