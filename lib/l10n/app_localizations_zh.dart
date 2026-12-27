@@ -90,16 +90,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get alignRight => '右对齐';
 
   @override
-  String get verticalAlignmentTitle => 'Vertical alignment';
+  String get verticalAlignmentTitle => '垂直对齐';
 
   @override
-  String get alignTop => 'Top';
+  String get alignTop => '顶部';
 
   @override
-  String get alignMiddle => 'Middle';
+  String get alignMiddle => '居中';
 
   @override
-  String get alignBottom => 'Bottom';
+  String get alignBottom => '底部';
 
   @override
   String get accentColor => '强调色';
@@ -108,11 +108,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get accentColorSubtitle => '用系统强调色为文字和背景着色';
 
   @override
-  String get tintBackground => 'Tint background';
+  String get tintBackground => '背景着色';
 
   @override
-  String get tintBackgroundSubtitle =>
-      'Off keeps it black, or white in light mode';
+  String get tintBackgroundSubtitle => '关闭后背景保持黑色，浅色模式下为白色';
 
   @override
   String get terminalPrompt => '终端提示符';
@@ -241,15 +240,14 @@ class AppLocalizationsZh extends AppLocalizations {
   String get prefixNoApp => '没有应用可以打开它';
 
   @override
-  String get searchAtBottom => 'Search at the bottom';
+  String get searchAtBottom => '搜索框置底';
 
   @override
-  String get searchAtBottomSubtitle =>
-      'Keep the search field near your thumb, above the keyboard';
+  String get searchAtBottomSubtitle => '将搜索框放在键盘上方，方便拇指操作';
 
   @override
   String launchFailed(String app) {
-    return 'Couldn\'t open $app';
+    return '无法打开 $app';
   }
 
   @override

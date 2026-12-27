@@ -29,8 +29,14 @@
   "alignLeft": "左对齐",
   "alignCenter": "居中",
   "alignRight": "右对齐",
+  "verticalAlignmentTitle": "垂直对齐",
+  "alignTop": "顶部",
+  "alignMiddle": "居中",
+  "alignBottom": "底部",
   "accentColor": "强调色",
   "accentColorSubtitle": "用系统强调色为文字和背景着色",
+  "tintBackground": "背景着色",
+  "tintBackgroundSubtitle": "关闭后背景保持黑色，浅色模式下为白色",
   "terminalPrompt": "终端提示符",
   "terminalPromptSubtitle": "将搜索显示为命令行",
   "sectionEffects": "效果",
@@ -81,6 +87,14 @@
   "drawerModeList": "列表",
   "searchOnlyMode": "仅搜索",
   "prefixNoApp": "没有应用可以打开它",
+  "searchAtBottom": "搜索框置底",
+  "searchAtBottomSubtitle": "将搜索框放在键盘上方，方便拇指操作",
+  "launchFailed": "无法打开 {app}",
+  "@launchFailed": {
+    "placeholders": {
+      "app": {"type": "String"}
+    }
+  },
   "prefixTypeWork": "工作应用",
   "prefixTypePersonal": "个人应用",
   "searchPrefixes": "搜索前缀",
